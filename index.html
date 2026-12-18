@@ -620,6 +620,15 @@
           <button class="btn-danger" id="btnResetRoom">Скинути кімнату trip_2026</button>
         </div>
       </div>
+      <div class="section-title"><span>🎰 Вибіркова перевірка рулетки</span></div>
+      <div class="card">
+        <div class="card-desc" style="margin-bottom:8px;">Тестовий запуск без кулдауну й без запису в Firestore — перевіряєш випадіння, банери й нарахування.</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <select id="adminRouletteSelect" class="form-select" style="flex:1 1 200px;"></select>
+          <button class="btn-gold" id="btnAdminTestSpin" style="white-space:nowrap;">Перевірити сектор</button>
+        </div>
+        <div id="adminRoulettePreview" class="card-desc" style="padding:10px;border-radius:10px;background:rgba(7,19,14,0.75);border:1px solid rgba(212,160,58,0.25);">Обери сектор і натисни «Перевірити сектор».</div>
+      </div>
     </div>
   </div>
 
@@ -706,7 +715,7 @@
       { type: "quest", weight: 16, title: "🎙️ Коментатор схилу", desc: "Прокоментуй спуск друга в стилі спортивного ефіру (30 сек).", alt: "", points: 45, xp: 50 },
       { type: "quest", weight: 15, title: "📸 Папараці вечора", desc: "Зроби найсмішніший кадр компанії без постановки.", alt: "", points: 40, xp: 45 },
       { type: "quest", weight: 14, title: "🥃 Крижаний шот", desc: "Придумай нову подачу Єгера для друга й зніми реакцію.", alt: "Подача крижаного морсу або кави з корицею.", points: 50, xp: 55 },
-      { type: "quest", weight: 12, title: "⚔️ Дуель тостів", desc: "Виклич будь-кого на 20-секундний батл тостів — хто смішніший (апрув 2/2), той забирає бонус.", alt: "Можна з б/а напоями.", points: 65, xp: 70 },
+      { type: "quest", weight: 12, title: "⚔️ Дуель тостів", desc: "Виклич будь-кого на 20-секундний батл тостів — переможець забирає бонус, другому символічні +10 Шш. (голосування 2/2).", alt: "Можна з б/а напоями.", points: 65, xp: 70, consolationPoints: 10 },
       { type: "lucky", weight: 9, title: "🍀 Карпатський джекпот", desc: "Ліс відсипав щедру жменю: +75 Шш. просто так!", alt: "", points: 75, xp: 0 },
       { type: "forest_cache", weight: 9, title: "🌲 Лісовий скарб", desc: "Знаходиш схованку під ялиною: +45 Шш. до балансу без жодного ризику для друзів.", alt: "", points: 45, xp: 0 },
       { type: "cooldown_reset", weight: 8, title: "⚡ Другий вітер", desc: "Минаєш перезарядку — можеш крутити рулетку ще раз уже зараз!", alt: "", points: 0, xp: 0 },
@@ -1135,6 +1144,7 @@
         taskId: null,
         title: rolledItem.title,
         points: rolledItem.points,
+        consolationPoints: rolledItem.consolationPoints || 0,
         xp: rolledItem.xp,
         userId: me.id,
         votes: [],
@@ -1254,6 +1264,32 @@
       await saveRemote(next);
       ["newTaskTitle", "newTaskDesc", "newTaskAlt", "newTaskPoints", "newTaskXp"].forEach(id => { document.getElementById(id).value = ""; });
       notify("Квест додано!");
+    });
+
+    const adminRouletteSelect = document.getElementById("adminRouletteSelect");
+    adminRouletteSelect.innerHTML = ROULETTE_POOL.map((item, idx) =>
+      `<option value="${idx}">${item.title} (${item.type}, вага ${item.weight}, ${item.points >= 0 ? "+" : ""}${item.points} Шш.${item.consolationPoints ? `, іншому +${item.consolationPoints} Шш.` : ""})</option>`
+    ).join("");
+
+    document.getElementById("btnAdminTestSpin").addEventListener("click", () => {
+      if (!isAdmin) return;
+      const idx = Number(adminRouletteSelect.value || 0);
+      const item = ROULETTE_POOL[idx] || ROULETTE_POOL[0];
+      const preview = document.getElementById("adminRoulettePreview");
+      const totalWeight = ROULETTE_POOL.reduce((s, x) => s + (x.weight || 1), 0);
+      const chance = (((item.weight || 1) / totalWeight) * 100).toFixed(1);
+      const extra = [];
+      if (item.xp) extra.push(`+${item.xp} XP`);
+      if (item.consolationPoints) extra.push(`другому +${item.consolationPoints} Шш.`);
+      if (item.type === "cooldown_reset") extra.push("скидає КД");
+      if (item.type === "double_or_nothing") extra.push("50/50: +90 або -50 Шш.");
+      preview.innerHTML = `
+        <div style="color:var(--gold-light);font-weight:700;margin-bottom:4px;">${item.title} · шанс ~${chance}%</div>
+        <div>${item.desc}</div>
+        ${item.alt ? `<div style="color:#b7e4c7;margin-top:4px;">Б/а: ${item.alt}</div>` : ""}
+        <div style="margin-top:6px;color:var(--orange-bright);">Баланс: ${item.points >= 0 ? "+" : ""}${item.points} Шш.${extra.length ? " · " + extra.join(" · ") : ""}</div>
+      `;
+      notify(`Перевірено: ${item.title}`);
     });
 
     document.getElementById("btnResetRoom").addEventListener("click", async () => {
