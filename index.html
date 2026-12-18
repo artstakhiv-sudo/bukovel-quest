@@ -244,8 +244,35 @@
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
     }
     .card.grand-prize {
-      background: linear-gradient(145deg, rgba(35, 22, 9, 0.94), rgba(13, 35, 26, 0.94));
-      border: 1.5px solid var(--orange);
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 88% 18%, rgba(244, 140, 6, 0.24) 0%, transparent 45%),
+        linear-gradient(145deg, rgba(44, 21, 7, 0.96) 0%, rgba(16, 36, 27, 0.96) 65%, rgba(28, 15, 6, 0.98) 100%);
+      border: 1.5px solid var(--orange-bright);
+      box-shadow: 0 12px 28px rgba(232, 93, 4, 0.22), inset 0 0 22px rgba(244, 140, 6, 0.08);
+    }
+    .card.grand-prize::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(115deg, transparent 20%, rgba(240, 201, 107, 0.12) 48%, transparent 75%);
+    }
+    .card.grand-prize .card-title {
+      color: var(--gold-light);
+      letter-spacing: 0.8px;
+      text-shadow: 0 0 14px rgba(232, 93, 4, 0.35);
+    }
+    .card.grand-prize .reward-tag {
+      background: linear-gradient(135deg, rgba(232, 93, 4, 0.28), rgba(20, 12, 5, 0.85));
+      border-color: var(--orange-bright);
+      color: #ffd166;
+    }
+    .diff-bomb {
+      background: linear-gradient(90deg, #ff6b00, #f48c06, #f0c96b);
+      color: #09130e;
+      box-shadow: 0 0 12px rgba(244, 140, 6, 0.45);
     }
     .card-header { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
     .card-title { font-family: 'Oswald', sans-serif; font-size: 17px; margin-bottom: 3px; }
@@ -467,6 +494,7 @@
       <div class="rule-item">🎿 <b>Квести (4 дні):</b> отримуєш <b>Шишки</b> (це і є місцеві бали — валюта для трофеїв) та <b>XP</b> (незгораємий рейтинг). Потрібно <b>2 апруви друзів</b>.</div>
       <div class="rule-item">🎰 <b>Лісова рулетка (кулдаун 3 год):</b> бонус-квест, <b>халявні шишки</b> або <b>штраф</b>. Шишки не падають нижче <b>0</b>, а рейтинг (XP) від штрафу <b>не зменшується</b>.</div>
       <div class="rule-item">🛡️ <b>Пакетний імунітет:</b> автоматично гасить 1 штраф у рулетці + 1 раз пропускає квест дня зі збереженням шишок (без XP).</div>
+      <div class="rule-item">💰 <b>Призи та доплати:</b> у лавці діють ліміти кількості та суми для кожного трофея (<b>Напій за рахунок компанії</b> — до 250 грн, 10 шт.; <b>Перекус у колибі</b> — до 350 грн, 8 шт.). Усе, що вище ціни, зазначеної в призах, доплачує переможець.</div>
       <div class="rule-item">🥃 <b>Алкогольні квести:</b> лише в них є безалкогольна альтернатива.</div>
       <button class="btn-primary btn-full" id="btnAcceptRules">Прийняв, погнали</button>
     </div>
@@ -543,6 +571,9 @@
 
     <div id="tab-shop" class="hidden">
       <div class="section-title"><span>🎁 Лавка трофеїв</span></div>
+      <div class="card" style="margin-bottom:10px;">
+        <div class="card-desc">💳 Суми вище вказаних у призах доплачує переможець.</div>
+      </div>
       <div id="shopList"></div>
       <div class="section-title"><span>🧾 Мої трофеї</span></div>
       <div id="inventoryList"></div>
@@ -684,10 +715,14 @@
     ];
 
     const SHOP_ITEMS = [
-      { id: 1, title: "☕ Глінтвейн за рахунок компанії", desc: "Один напій на схилі або ввечері.", cost: 110, grand: false, limit: null },
-      { id: 2, title: "🥐 Перекус у колибі", desc: "Кава + десерт або гарячий перекус.", cost: 200, grand: false, limit: 4 },
+      { id: 1, title: "☕ Напій за рахунок компанії", desc: "Глінтвейн, кава, чай або б/а альтернатива — до 250 грн.", cost: 110, grand: false, limit: 10 },
+      { id: 2, title: "🥐 Перекус у колибі", desc: "Кава/чай + десерт або легкий перекус — до 350 грн.", cost: 200, grand: false, limit: 8 },
       { id: 3, title: "🛡️ Імунітет («Пакет захисту»)", desc: "Авто-гасить 1 штраф у рулетці + 1 раз пропускає квест дня з шишками (без XP).", cost: 150, grand: false, limit: 3, bundle: { shield: 1, skip: 1 } },
-      { id: 4, title: "🌲 Секрет Карпатського лісу", desc: "Головний лімітований трофей поїздки (розраховано на 3–4 день).", cost: 450, grand: true, limit: 1 }
+      { id: 5, title: "👑 Король черги на підйомник", desc: "Офіційний титул на день: компанія обирає тобі музику в чаті, а ти першим задаєш тост вечора.", cost: 65, grand: false, limit: 4 },
+      { id: 6, title: "🎬 Режисерський монтаж", desc: "Змушуєш будь-кого з компанії зняти 10-секундне відео «як я підкорював схил» у твоїй подачі.", cost: 85, grand: false, limit: 3 },
+      { id: 7, title: "🧊 Персональний папараці на вечір", desc: "Обраний друг зобов’язаний зробити 5 найкращих/найкрінжовіших фото з тобою за вечір.", cost: 95, grand: false, limit: 2 },
+      { id: 8, title: "⚖️ Суддя лісового трибуналу", desc: "Одне право вето на чийсь спірний апрув або придумати смішний штраф для друга на наступний тост.", cost: 130, grand: false, limit: 2 },
+      { id: 4, title: "⚡ Jägerbomb", desc: "Головний приз поїздки (з б/а альтернативою) — оплачує гід/організатор окремо.", cost: 499, grand: true, limit: 1 }
     ];
 
     const RANKS = [
@@ -870,7 +905,7 @@
         return `
           <div class="card ${item.grand ? "grand-prize" : ""}">
             <div class="badges-row">
-              ${item.grand ? `<span class="diff-tag diff-grand">★ Головний приз</span>` : ""}
+              ${item.grand ? `<span class="diff-tag diff-bomb">⚡ Jägerbomb · Головний приз</span>` : ""}
               <span class="cat-tag">${stockText}</span>
             </div>
             <div class="card-header">
@@ -1131,7 +1166,7 @@
           user.immunity.skipLeft += Number(item.bundle.skip || 0);
         }
         await saveRemote(next);
-        notify(item.grand ? "🌲 Головний трофей твій!" : item.bundle ? "🛡️ Пакет імунітету активовано!" : "Трофей забрано!");
+        notify(item.grand ? "⚡ Jägerbomb твій!" : item.bundle ? "🛡️ Пакет імунітету активовано!" : "Трофей забрано!");
       }
     });
 
@@ -1206,4 +1241,3 @@
   </script>
 </body>
 </html>
-```[cite: 6]
