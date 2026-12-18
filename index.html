@@ -604,11 +604,23 @@
             <button class="btn-green" id="btnSetDay" style="white-space:nowrap;">Змінити</button>
           </div>
           <hr style="border:0;border-top:1px solid rgba(212,160,58,0.2);margin:4px 0;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <select id="newTaskDay" class="form-select" style="flex:1 1 130px;">
+              <option value="1">День 1</option>
+              <option value="2">День 2</option>
+              <option value="3">День 3</option>
+              <option value="4">День 4</option>
+            </select>
+            <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--gold-light);cursor:pointer;padding:0 4px;">
+              <input type="checkbox" id="newTaskFlash" style="width:auto;" />
+              ⚡ Раптове / легке
+            </label>
+          </div>
           <input type="text" id="newTaskTitle" placeholder="Назва завдання" />
           <input type="text" id="newTaskDesc" placeholder="Короткий опис" />
           <input type="text" id="newTaskAlt" placeholder="Безалкогольна альтернатива (тільки якщо є алкоголь)" />
           <select id="newTaskDiff" class="form-select">
-            <option value="easy">Зелена траса · Легке (20–30 Шш.)</option>
+            <option value="easy">Зелена траса · Легке (15–30 Шш.)</option>
             <option value="medium">Синя траса · Середнє (40–60 Шш.)</option>
             <option value="hard">Чорна траса · Важче (75–100 Шш.)</option>
           </select>
@@ -616,7 +628,7 @@
             <input type="number" id="newTaskPoints" placeholder="Шишки" />
             <input type="number" id="newTaskXp" placeholder="XP" />
           </div>
-          <button class="btn-primary" id="btnAddTask">+ Додати завдання в поточний день</button>
+          <button class="btn-primary" id="btnAddTask">+ Додати завдання у вибраний день</button>
           <button class="btn-danger" id="btnResetRoom">Скинути кімнату trip_2026</button>
         </div>
       </div>
@@ -671,7 +683,7 @@
 
     const ADMIN_IDS = new Set([615812399]);
     const REQUIRED_VOTES = 2;
-    const MAX_ACTIVE_TASKS = 3;
+    const MAX_ACTIVE_TASKS = 20;
     const ROULETTE_COOLDOWN_MS = 3 * 60 * 60 * 1000;
 
     const clone = (obj) => JSON.parse(JSON.stringify(obj));
@@ -860,6 +872,10 @@
         }
       }
       document.getElementById("daySelect").value = String(curDay);
+      const newTaskDayEl = document.getElementById("newTaskDay");
+      if (newTaskDayEl && !newTaskDayEl.dataset.touched) {
+        newTaskDayEl.value = String(curDay);
+      }
       document.getElementById("tasksTitle").textContent = `🏂 Траси · День ${curDay}`;
 
       const sorted = [...(state.users || [])].sort((a, b) => (b.xp || 0) - (a.xp || 0));
@@ -889,6 +905,7 @@
           <div class="card">
             <div class="badges-row">
               <span class="diff-tag diff-${t.diff}">${t.diff === "easy" ? "Легке" : t.diff === "medium" ? "Середнє" : "Важче"}</span>
+              ${t.isFlash ? `<span class="diff-tag diff-bomb">⚡ Раптове</span>` : ""}
               <span class="cat-tag">${t.cat}</span>
             </div>
             <div class="card-header">
@@ -1267,27 +1284,40 @@
       notify(`Встановлено День ${next.day} з 4`);
     });
 
+    document.getElementById("newTaskDay").addEventListener("change", (e) => {
+      e.target.dataset.touched = "1";
+    });
+
     document.getElementById("btnAddTask").addEventListener("click", async () => {
       if (!isAdmin) return;
       const title = document.getElementById("newTaskTitle").value.trim();
       const points = parseInt(document.getElementById("newTaskPoints").value, 10);
       const xp = parseInt(document.getElementById("newTaskXp").value, 10) || points;
+      const targetDay = Number(document.getElementById("newTaskDay").value || state.day || 1);
+      const isFlash = Boolean(document.getElementById("newTaskFlash").checked);
       if (!title || !points) return notify("Вкажи назву і шишки", true);
       const next = clone(state);
-      next.tasks.push({
+      const newTask = {
         id: Date.now(),
-        day: Number(next.day || 1),
+        day: targetDay,
         diff: document.getElementById("newTaskDiff").value,
-        cat: document.getElementById("newTaskAlt").value.trim() ? "Après-ski" : "Квест",
+        cat: isFlash ? "Flash" : (document.getElementById("newTaskAlt").value.trim() ? "Après-ski" : "Квест"),
         title,
-        desc: document.getElementById("newTaskDesc").value.trim() || "Завдання від організатора.",
+        desc: document.getElementById("newTaskDesc").value.trim() || "Раптове завдання від організатора.",
         alt: document.getElementById("newTaskAlt").value.trim(),
         points,
-        xp
-      });
+        xp,
+        isFlash
+      };
+      if (isFlash) {
+        next.tasks.unshift(newTask);
+      } else {
+        next.tasks.push(newTask);
+      }
       await saveRemote(next);
       ["newTaskTitle", "newTaskDesc", "newTaskAlt", "newTaskPoints", "newTaskXp"].forEach(id => { document.getElementById(id).value = ""; });
-      notify("Квест додано!");
+      document.getElementById("newTaskFlash").checked = false;
+      notify(`Квест додано у День ${targetDay}!`);
     });
 
     const adminRouletteSelect = document.getElementById("adminRouletteSelect");
