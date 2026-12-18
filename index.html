@@ -494,7 +494,7 @@
       <div class="rule-item">🎿 <b>Квести (4 дні):</b> отримуєш <b>Шишки</b> (це і є місцеві бали — валюта для трофеїв) та <b>XP</b> (незгораємий рейтинг). Потрібно <b>2 апруви друзів</b>.</div>
       <div class="rule-item">🎰 <b>Лісова рулетка (кулдаун 3 год):</b> бонус-квест, <b>халявні шишки</b> або <b>штраф</b>. Шишки не падають нижче <b>0</b>, а рейтинг (XP) від штрафу <b>не зменшується</b>.</div>
       <div class="rule-item">🛡️ <b>Пакетний імунітет:</b> автоматично гасить 1 штраф у рулетці + 1 раз пропускає квест дня зі збереженням шишок (без XP).</div>
-      <div class="rule-item">⚡ <b>Трофеї та боротьба:</b> у лавці є <b>2 реальні призи «Єгер Бум»</b> від організатора (з підвищеною ціною та б/а альтернативою), а всі інші лоти — соціальні, фанові та тактичні призи без реальних витрат.</div>
+
       <div class="rule-item">🥃 <b>Алкогольні квести:</b> лише в них є безалкогольна альтернатива.</div>
       <button class="btn-primary btn-full" id="btnAcceptRules">Прийняв, погнали</button>
     </div>
@@ -551,7 +551,7 @@
         <div class="reel-window">
           <div class="roulette-reel" id="rouletteTitle">Натисни «Крутити»</div>
         </div>
-        <div class="card-desc" id="rouletteDesc">У барабані: квести на 2/2, рідкісна халява та штрафний сектор (шишки не нижче 0, XP не падає).</div>
+        <div class="card-desc" id="rouletteDesc">У барабані: квести на 2/2, джекпот, лісовий скарб, дуель і штрафи (шишки не нижче 0, XP не падає).</div>
         <div class="alt-note hidden" id="rouletteAlt"></div>
         <div class="actions" style="justify-content:center;">
           <button class="btn-gold" id="btnSpin">Крутити</button>
@@ -571,9 +571,6 @@
 
     <div id="tab-shop" class="hidden">
       <div class="section-title"><span>🎁 Лавка трофеїв</span></div>
-      <div class="card" style="margin-bottom:10px;">
-        <div class="card-desc">⚡ Уся рубка — за <b>2 реальні «Єгер Бум»</b> від організатора. Решта трофеїв — фанові та соціальні призи без реальних витрат.</div>
-      </div>
       <div id="shopList"></div>
       <div class="section-title"><span>🧾 Мої трофеї</span></div>
       <div id="inventoryList"></div>
@@ -689,33 +686,36 @@
 
     const DEFAULT_TASKS = [
       { id: 101, day: 1, diff: "easy", cat: "Старт", title: "Ранковий кадр з горами", desc: "Фото або селфі з видом на схил чи підйомник у чаті до обіду.", alt: "", points: 20, xp: 25 },
-      { id: 102, day: 1, diff: "medium", cat: "Après-ski", title: "Тост прибуття", desc: "Короткий тост із шотом Єгера за старт поїздки.", alt: "Тост із гарячим чаєм, кавою або лимонадом.", points: 45, xp: 55 },
-      { id: 103, day: 1, diff: "medium", cat: "Схил", title: "Школа виживання на дошці", desc: "5–10 сек чесного моменту на сноуборді (навіть якщо просто вчишся або встаєш зі снігу).", alt: "", points: 55, xp: 65 },
+      { id: 102, day: 1, diff: "easy", cat: "Après-ski", title: "Тост прибуття", desc: "Короткий тост із шотом Єгера за старт поїздки.", alt: "Тост із гарячим чаєм, кавою або лимонадом.", points: 25, xp: 30 },
+      { id: 103, day: 1, diff: "medium", cat: "Схил", title: "Школа виживання на дошці", desc: "5–10 сек чесного моменту на сноуборді (навіть якщо просто вчишся або встаєш зі снігу).", alt: "", points: 45, xp: 55 },
 
-      { id: 201, day: 2, diff: "easy", cat: "Команда", title: "Оператор схилу", desc: "Зніми 5–10 сек проїзду друга із закадровим голосом у стилі коментатора X Games / Red Bull: ніби це фінал світу з фрірайду, навіть якщо він просто акуратно їде по зеленій.", alt: "", points: 25, xp: 30 },
-      { id: 202, day: 2, diff: "medium", cat: "Après-ski", title: "Крижаний après-ski", desc: "Подача Єгера або крижаного шоту з міні-презентацією «як у ресторані».", alt: "Подача гарячого шоколаду, морсу або пряного соку.", points: 50, xp: 60 },
-      { id: 203, day: 2, diff: "hard", cat: "Соціальне", title: "🎩 Аристократ у лижних черевиках", desc: "Замов каву, чай чи їжу виключно високим штилем («Вельмишановний баристе, чи не будете ласкаві подати мені еліксир бадьорості…») без жодного смішку до моменту отримання замовлення.", alt: "", points: 80, xp: 95 },
+      { id: 201, day: 2, diff: "medium", cat: "Команда", title: "Оператор схилу", desc: "Зніми 5–10 сек проїзду друга із закадровим голосом у стилі коментатора X Games / Red Bull: ніби це фінал світу з фрірайду, навіть якщо він просто акуратно їде по зеленій.", alt: "", points: 50, xp: 60 },
+      { id: 202, day: 2, diff: "easy", cat: "Après-ski", title: "Крижаний après-ski", desc: "Подача Єгера або крижаного шоту з міні-презентацією «як у ресторані».", alt: "Подача гарячого шоколаду, морсу або пряного соку.", points: 30, xp: 35 },
+      { id: 203, day: 2, diff: "hard", cat: "Соціальне", title: "🎩 Аристократ у лижних черевиках", desc: "Замов каву, чай чи їжу виключно високим штилем («Вельмишановний баристе, чи не будете ласкаві подати мені еліксир бадьорості…») без жодного смішку до моменту отримання замовлення.", alt: "", points: 90, xp: 105 },
 
-      { id: 301, day: 3, diff: "easy", cat: "Фото", title: "Синхронний кадр", desc: "3+ учасники в однаковій позі біля снігу чи лавки.", alt: "", points: 25, xp: 35 },
+      { id: 301, day: 3, diff: "easy", cat: "Фото", title: "Синхронний кадр", desc: "3+ учасники в однаковій позі біля снігу чи лавки.", alt: "", points: 25, xp: 30 },
       { id: 302, day: 3, diff: "medium", cat: "Après-ski", title: "Сліпа дегустація", desc: "Вгадай із зав’язаними очима 2–3 напої або шоти по запаху чи смаку.", alt: "Вгадай 3 види чаю, спецій або сиропів.", points: 55, xp: 65 },
-      { id: 303, day: 3, diff: "hard", cat: "Відео", title: "🎥 В світі тварин: Карпатський екземпляр", desc: "Зніми 15–30 сек документального фільму про друга так, ніби це рідкісний звір у дикій природі (як він добуває їжу/глінтвейн, застібає черевик чи виживає в черзі). Закадровий голос — обов’язковий.", alt: "", points: 85, xp: 105 },
+      { id: 303, day: 3, diff: "hard", cat: "Відео", title: "🎥 В світі тварин: Карпатський екземпляр", desc: "Зніми 15–30 сек документального фільму про друга так, ніби це рідкісний звір у дикій природі (як він добуває їжу/глінтвейн, застібає черевик чи виживає в черзі). Закадровий голос — обов’язковий.", alt: "", points: 95, xp: 110 },
 
-      { id: 401, day: 4, diff: "easy", cat: "Вечір", title: "Хроніка поїздки", desc: "Розкажи найсмішнішу історію з усіх 4 днів.", alt: "", points: 30, xp: 35 },
-      { id: 402, day: 4, diff: "medium", cat: "Відео", title: "Прощання зі схилом", desc: "Спільне фото або відео «на пам’ять» перед зборами.", alt: "", points: 60, xp: 70 },
-      { id: 403, day: 4, diff: "hard", cat: "Après-ski", title: "Анти-премія «Залізний нерв»", desc: "Вручи жартівливу номінацію другу і проведи фінальний тост.", alt: "Фінальний тост із безалкогольним глінтвейном, колою чи чаєм.", points: 95, xp: 115 }
+      { id: 401, day: 4, diff: "easy", cat: "Вечір", title: "Хроніка поїздки", desc: "Розкажи найсмішнішу історію з усіх 4 днів.", alt: "", points: 25, xp: 30 },
+      { id: 402, day: 4, diff: "easy", cat: "Відео", title: "Прощання зі схилом", desc: "Спільне фото або відео «на пам’ять» перед зборами.", alt: "", points: 30, xp: 35 },
+      { id: 403, day: 4, diff: "hard", cat: "Шоу", title: "🎙️ Останній репортаж з Буковелю", desc: "Зроби 30-секундний «прямий ефір» на камеру з підсумками поїздки, сенсаційними інсайдами про друзів і пафосним прощанням зі схилом.", alt: "", points: 90, xp: 105 }
     ];
 
     const ROULETTE_POOL = [
-      { type: "quest", weight: 22, title: "🎙️ Коментатор схилу", desc: "Прокоментуй спуск друга в стилі спортивного ефіру (30 сек).", alt: "", points: 35, xp: 40 },
-      { type: "quest", weight: 20, title: "📸 Папараці вечора", desc: "Зроби найсмішніший кадр компанії без постановки.", alt: "", points: 30, xp: 35 },
-      { type: "quest", weight: 20, title: "🥃 Крижаний шот", desc: "Придумай нову подачу Єгера для друга й зніми реакцію.", alt: "Подача крижаного морсу або кави з корицею.", points: 40, xp: 45 },
-      { type: "quest", weight: 13, title: "🧊 Сніговий олімпієць", desc: "Перестрибни 3 маленькі сніжки з обличчям чемпіона.", alt: "", points: 30, xp: 35 },
-      { type: "lucky", weight: 12, title: "🍀 Тобі сьогодні щастить!", desc: "Сніговий бог помилився кнопкою — тримай халявні шишки за просто так!", alt: "", points: 35, xp: 0 },
-      { type: "penalty", weight: 13, title: "⚠️ Лижі поїхали не туди", desc: "Дрібний штраф від лісу: -25 Шш. Але твій рейтинг (XP) не постраждав!", alt: "", points: -25, xp: 0 }
+      { type: "quest", weight: 16, title: "🎙️ Коментатор схилу", desc: "Прокоментуй спуск друга в стилі спортивного ефіру (30 сек).", alt: "", points: 45, xp: 50 },
+      { type: "quest", weight: 15, title: "📸 Папараці вечора", desc: "Зроби найсмішніший кадр компанії без постановки.", alt: "", points: 40, xp: 45 },
+      { type: "quest", weight: 14, title: "🥃 Крижаний шот", desc: "Придумай нову подачу Єгера для друга й зніми реакцію.", alt: "Подача крижаного морсу або кави з корицею.", points: 50, xp: 55 },
+      { type: "quest", weight: 12, title: "⚔️ Дуель тостів", desc: "Виклич будь-кого на 20-секундний батл тостів — хто смішніший (апрув 2/2), той забирає бонус.", alt: "Можна з б/а напоями.", points: 65, xp: 70 },
+      { type: "lucky", weight: 9, title: "🍀 Карпатський джекпот", desc: "Ліс відсипав щедру жменю: +75 Шш. просто так!", alt: "", points: 75, xp: 0 },
+      { type: "forest_cache", weight: 9, title: "🌲 Лісовий скарб", desc: "Знаходиш схованку під ялиною: +45 Шш. до балансу без жодного ризику для друзів.", alt: "", points: 45, xp: 0 },
+      { type: "cooldown_reset", weight: 8, title: "⚡ Другий вітер", desc: "Минаєш перезарядку — можеш крутити рулетку ще раз уже зараз!", alt: "", points: 0, xp: 0 },
+      { type: "penalty", weight: 10, title: "⚠️ Лижі поїхали не туди", desc: "Штраф від лісу: -35 Шш. Але рейтинг (XP) не падає!", alt: "", points: -35, xp: 0 },
+      { type: "double_or_nothing", weight: 7, title: "🔥 Ва-банк лісовика", desc: "50/50: або +90 Шш., або -50 Шш. (не нижче 0, XP без змін).", alt: "", points: 90, xp: 0 }
     ];
 
     const SHOP_ITEMS = [
-      { id: 4, title: "⚡ Єгер Бум (Jägerbomb)", desc: "Реальний приз від організатора (з б/а альтернативою). Усього 2 штуки на всю поїздку — головна битва.", cost: 690, grand: true, badgeText: "⚡ Єгер Бум · 2 шт. на поїздку", limit: 2 },
+      { id: 4, title: "⚡ Єгер Бум (Jägerbomb)", desc: "Реальний приз від організатора (з б/а альтернативою). Усього 2 штуки на всю поїздку — головна битва.", cost: 540, grand: true, badgeText: "⚡ Єгер Бум · 2 шт. на поїздку", limit: 2 },
       { id: 3, title: "🛡️ Імунітет («Пакет захисту»)", desc: "Авто-гасить 1 штраф у рулетці + 1 раз пропускає квест дня з шишками (без XP).", cost: 160, grand: false, limit: 3, bundle: { shield: 1, skip: 1 } },
       { id: 8, title: "⚖️ Суддя лісового трибуналу", desc: "Одне право вето на чийсь спірний апрув або жартівливий штраф для друга на наступний тост.", cost: 145, grand: false, limit: 2 },
       { id: 9, title: "🎭 Режисер «Оскара» на вечір", desc: "Призначаєш будь-кому роль і змушуєш 30 сек грати сцену з поїздки з серйозним обличчям.", cost: 120, grand: false, limit: 2 },
@@ -939,7 +939,7 @@
       document.getElementById("inventoryList").innerHTML = invRows.join("") || `<div class="card"><div class="card-desc">Поки порожньо.</div></div>`;
 
       const feed = [
-        ...(state.events || []).map(e => ({ ts: e.id || 0, who: e.who, title: e.text, badge: e.type === "shield_burn" ? "ЩИТ" : "СКІП" })),
+        ...(state.events || []).map(e => ({ ts: e.id || 0, who: e.who, title: e.text, badge: e.type === "shield_burn" ? "ЩИТ" : e.type === "forest_cache" ? "СКАРБ" : "СКІП" })),
         ...state.users.flatMap(u => (u.purchases || []).map((p, idx) => ({ ts: p.ts || idx, who: u.name, title: p.title, badge: "ПРИЗ" })))
       ].sort((a, b) => b.ts - a.ts);
 
@@ -1036,6 +1036,59 @@
         u.points = (u.points || 0) + target.points;
         await saveRemote(next);
         notify(`Тобі щастить! +${target.points} Шш.`);
+      } else if (target.type === "forest_cache") {
+        u.points = (u.points || 0) + target.points;
+        next.events.unshift({
+          id: Date.now(),
+          type: "forest_cache",
+          who: u.name,
+          text: `🌲 Знайшов лісовий скарб (+${target.points} Шш.)`
+        });
+        reelEl.className = "roulette-reel lucky";
+        reelEl.textContent = `🌲 ЛІСОВИЙ СКАРБ (+${target.points} Шш.)`;
+        descEl.textContent = target.desc;
+        await saveRemote(next);
+        notify(`Лісовий скарб: +${target.points} Шш.!`);
+      } else if (target.type === "cooldown_reset") {
+        u.lastSpinAt = 0;
+        reelEl.className = "roulette-reel lucky";
+        reelEl.textContent = "⚡ ДРУГИЙ ВІТЕР! КД знято";
+        descEl.textContent = "Кулдаун рулетки скинуто — тисни «Крутити» ще раз прямо зараз.";
+        await saveRemote(next);
+        notify("Кулдаун знято — крути ще раз!");
+      } else if (target.type === "double_or_nothing") {
+        const win = Math.random() < 0.5;
+        if (win) {
+          u.points = (u.points || 0) + 90;
+          reelEl.className = "roulette-reel lucky";
+          reelEl.textContent = "🔥 ВА-БАНК: +90 Шш.!";
+          descEl.textContent = "Монетка лягла на твій бік — +90 Шш. до балансу!";
+          await saveRemote(next);
+          notify("Ва-банк зіграв: +90 Шш.!");
+        } else {
+          if ((u.immunity?.shieldLeft || 0) > 0) {
+            u.immunity.shieldLeft -= 1;
+            next.events.unshift({
+              id: Date.now(),
+              type: "shield_burn",
+              who: u.name,
+              text: "🛡️ Спалив щит проти «Ва-банк лісовика» (-50 Шш.)"
+            });
+            reelEl.className = "roulette-reel lucky";
+            reelEl.textContent = "🛡️ ЩИТ ГАСИТЬ ВА-БАНК!";
+            descEl.textContent = "Ти заблокував мінус від ва-банку. Шишки й XP без змін.";
+            await saveRemote(next);
+            notify("Щит врятував від мінусу ва-банку!");
+          } else {
+            const oldPts = u.points || 0;
+            u.points = Math.max(0, oldPts - 50);
+            reelEl.className = "roulette-reel penalty";
+            reelEl.textContent = "🔥 ВА-БАНК: -50 Шш.";
+            descEl.textContent = "Цього разу сніг проти тебе. XP без змін.";
+            await saveRemote(next);
+            notify(`Ва-банк не зійшов: ${oldPts} → ${u.points} Шш.`, true);
+          }
+        }
       } else if (target.type === "penalty") {
         if ((u.immunity?.shieldLeft || 0) > 0) {
           u.immunity.shieldLeft -= 1;
