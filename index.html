@@ -54,7 +54,6 @@
       overflow-x: hidden;
     }
 
-    /* Тонкий сніговий фон */
     .snow-layer {
       position: fixed;
       inset: 0;
@@ -80,7 +79,6 @@
       margin: 0 auto;
     }
 
-    /* Верхній перемикач для тесту 2/2 */
     .dev-switcher {
       background: rgba(11, 28, 21, 0.85);
       border: 1px dashed var(--border-gold);
@@ -105,7 +103,6 @@
       outline: none;
     }
 
-    /* Герой-хедер у стилі Jägermeister + Bukovel Alpine */
     .hero-card {
       position: relative;
       background: linear-gradient(145deg, #132c22 0%, #0b1a14 55%, #1c130a 100%);
@@ -206,6 +203,13 @@
       position: relative;
       z-index: 1;
     }
+    .sync-pill {
+      font-size: 11px;
+      color: #86efac;
+      margin-bottom: 8px;
+      position: relative;
+      z-index: 1;
+    }
     .progress-bg {
       background: rgba(0, 0, 0, 0.5);
       border: 1px solid rgba(212, 160, 58, 0.3);
@@ -224,7 +228,6 @@
       box-shadow: 0 0 10px rgba(244, 140, 6, 0.6);
     }
 
-    /* Заголовки секцій */
     .section-title {
       font-family: 'Oswald', sans-serif;
       font-size: 17px;
@@ -252,7 +255,6 @@
       border-radius: 99px;
     }
 
-    /* Картки */
     .card {
       position: relative;
       background: linear-gradient(160deg, var(--card-elevated) 0%, var(--card) 100%);
@@ -314,7 +316,6 @@
       border-radius: 5px;
       font-weight: 700;
     }
-    /* Як маркери трас Буковелю: зелена / синя-золота / чорна-помаранчева */
     .diff-easy {
       background: rgba(34, 197, 94, 0.18);
       color: #6ee7b7;
@@ -358,7 +359,6 @@
       letter-spacing: 0.4px;
     }
 
-    /* Кнопки та інпути */
     .actions { margin-top: 11px; display: flex; gap: 8px; }
     input[type="text"], input[type="number"], select.form-select {
       width: 100%;
@@ -387,6 +387,7 @@
       transition: transform 0.1s ease, filter 0.15s ease;
     }
     button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
 
     .btn-primary {
       background: linear-gradient(135deg, var(--orange) 0%, #c84b00 100%);
@@ -469,7 +470,6 @@
       white-space: nowrap;
     }
 
-    /* Лідерборд */
     .leader-row {
       display: flex;
       justify-content: space-between;
@@ -489,7 +489,6 @@
     .leader-info { flex: 1; }
     .leader-sub { font-size: 12px; color: var(--text-muted); }
 
-    /* Нижня навігація */
     .tab-bar {
       position: fixed;
       bottom: 0;
@@ -499,7 +498,7 @@
       backdrop-filter: blur(12px);
       border-top: 1.5px solid rgba(212, 160, 58, 0.35);
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
       padding: 8px 4px 12px;
       z-index: 50;
       box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.55);
@@ -519,9 +518,7 @@
       letter-spacing: 0.3px;
       padding: 4px 2px;
     }
-    .tab-btn.active {
-      color: var(--orange-bright);
-    }
+    .tab-btn.active { color: var(--orange-bright); }
     .tab-btn.active::after {
       content: "";
       position: absolute;
@@ -546,7 +543,7 @@
       border: 1px solid #07130e;
     }
 
-    .hidden { display: none; }
+    .hidden { display: none !important; }
     .toast {
       position: fixed;
       top: 14px;
@@ -575,18 +572,16 @@
 </head>
 <body>
 
-  <!-- Делікатний снігопад -->
   <div class="snow-layer" id="snowLayer"></div>
   <div id="toast" class="toast"></div>
 
   <div class="app-wrap">
-    <!-- Перемикач для тестування голосування 2/2 -->
-    <div class="dev-switcher">
-      <span>🏂 Тестовий акаунт (для перевірки 2/2):</span>
-      <select id="userSwitcher" onchange="switchUser(this.value)"></select>
+    <!-- Тільки для локального перегляду в браузері (у Telegram ховається) -->
+    <div class="dev-switcher" id="devSwitcher">
+      <span>🧪 Локальний режим:</span>
+      <select id="userSwitcher"></select>
     </div>
 
-    <!-- Герой-хедер -->
     <div class="hero-card">
       <svg class="hero-mountains" viewBox="0 0 200 100" fill="none" xmlns="http://www.w3.org/2000/svg">
         <path d="M0 100L55 28L92 72L135 12L200 100H0Z" fill="#d4a03a"/>
@@ -604,6 +599,8 @@
         <div class="points-badge">★ <span id="userPoints">0</span> Б.</div>
       </div>
 
+      <div class="sync-pill" id="syncStatus">Підключення до кімнати...</div>
+
       <div class="level-row">
         <span id="levelName">❄️ Турист на підйомнику</span>
         <span id="levelNext">0 / 150 XP</span>
@@ -613,7 +610,6 @@
       </div>
     </div>
 
-    <!-- Вкладка 1: Квести -->
     <div id="tab-tasks">
       <div class="section-title">
         <span>🏂 Активні траси-квести</span>
@@ -625,7 +621,6 @@
       </div>
     </div>
 
-    <!-- Вкладка 2: Підтвердження (2/2) -->
     <div id="tab-approvals" class="hidden">
       <div class="section-title">
         <span>✅ Апруви компанії</span>
@@ -634,7 +629,6 @@
       <div id="approvalsList"></div>
     </div>
 
-    <!-- Вкладка 3: Магазин призів -->
     <div id="tab-shop" class="hidden">
       <div class="section-title">
         <span>🎁 Лавка трофеїв</span>
@@ -652,7 +646,6 @@
       <div class="card" id="companyTrophiesList"></div>
     </div>
 
-    <!-- Вкладка 4: Рейтинг -->
     <div id="tab-leaderboard" class="hidden">
       <div class="section-title">
         <span>🏆 Топ схилу</span>
@@ -661,7 +654,6 @@
       <div class="card" id="leaderboardList"></div>
     </div>
 
-    <!-- Вкладка 5: Адмінка -->
     <div id="tab-admin" class="hidden">
       <div class="section-title">
         <span>⚙️ Додати квест у чергу</span>
@@ -677,31 +669,51 @@
           </select>
           <input type="number" id="newTaskPoints" placeholder="Кількість балів/XP (напр. 80)" />
           <input type="text" id="newTaskCode" placeholder="Секретний код (якщо це квест)" />
-          <button class="btn-primary" onclick="addTask()">+ Додати завдання</button>
+          <button class="btn-primary" id="btnAddTask">+ Додати завдання</button>
         </div>
       </div>
       <div class="card">
-        <div class="card-title">Скинути тестові дані</div>
+        <div class="card-title">Скинути дані кімнати</div>
         <div class="card-desc" style="margin-bottom:10px;">Повертає всі бали, заявки на підтвердження і покупки до старту.</div>
-        <button class="btn-danger btn-full" onclick="resetProgress()">Скинути все</button>
+        <button class="btn-danger btn-full" id="btnResetRoom">Скинути все</button>
       </div>
     </div>
   </div>
 
-  <!-- Нижнє меню -->
   <div class="tab-bar">
-    <button class="tab-btn active" onclick="switchTab('tasks', this)"><span class="tab-icon">🏂</span>Квести</button>
-    <button class="tab-btn" onclick="switchTab('approvals', this)">
+    <button class="tab-btn active" data-tab="tasks"><span class="tab-icon">🏂</span>Квести</button>
+    <button class="tab-btn" data-tab="approvals">
       <span class="tab-icon">✅</span>Апруви
       <span id="pendingBadge" class="badge-dot hidden">0</span>
     </button>
-    <button class="tab-btn" onclick="switchTab('shop', this)"><span class="tab-icon">🌲</span>Призи</button>
-    <button class="tab-btn" onclick="switchTab('leaderboard', this)"><span class="tab-icon">🏆</span>Рейтинг</button>
-    <button class="tab-btn" onclick="switchTab('admin', this)"><span class="tab-icon">⚙️</span>Адмін</button>
+    <button class="tab-btn" data-tab="shop"><span class="tab-icon">🌲</span>Призи</button>
+    <button class="tab-btn" data-tab="leaderboard"><span class="tab-icon">🏆</span>Рейтинг</button>
+    <button class="tab-btn hidden" id="navAdmin" data-tab="admin"><span class="tab-icon">⚙️</span>Адмін</button>
   </div>
 
-  <script>
-    // Створюємо легкий сніг
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, onSnapshot
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyACvKom0Pc5c-BboFKvki4g5lAunjHfc_g",
+      authDomain: "bukovel-quest.firebaseapp.com",
+      projectId: "bukovel-quest",
+      storageBucket: "bukovel-quest.firebasestorage.app",
+      messagingSenderId: "194966991254",
+      appId: "1:194966991254:web:6fb36e1e9af8120db96db7",
+      measurementId: "G-6NXQ4DN8GF"
+    };
+
+    // Вкажи свій числовий Telegram ID (наприклад, через @userinfobot)
+    const ADMIN_IDS = new Set([615812399]);
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const roomRef = doc(db, "bukovel_rooms", "trip_2026");
+
     (function initSnow() {
       const layer = document.getElementById("snowLayer");
       for (let i = 0; i < 18; i++) {
@@ -722,6 +734,21 @@
     const tg = window.Telegram?.WebApp;
     if (tg) { tg.ready(); tg.expand(); }
 
+    const tgUser = tg?.initDataUnsafe?.user;
+    const isTelegram = Boolean(tgUser?.id);
+
+    const me = isTelegram
+      ? {
+          id: `tg_${tgUser.id}`,
+          name: [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ") || tgUser.username || `Rider_${tgUser.id}`
+        }
+      : { id: "local_preview", name: "Preview Rider" };
+
+    const isAdmin = isTelegram && ADMIN_IDS.has(Number(tgUser.id));
+    let activeUserId = me.id;
+    let activeTab = "tasks";
+    let isApplyingRemote = false;
+
     const RANKS = [
       { min: 0, max: 149, title: "❄️ Турист на підйомнику" },
       { min: 150, max: 349, title: "🎿 Людина-Глінтвейн" },
@@ -737,19 +764,14 @@
     };
 
     const DEFAULT_TASKS = [
-      // Легкі
       { id: 1, diff: "easy", cat: "Старт", title: "Ранкова кава або чай", desc: "Зроби комусь із компанії гарячий напій зранку до виходу на схил.", points: 35, code: "" },
       { id: 2, diff: "easy", cat: "Фото", title: "Перше фото біля локації", desc: "Зроби фото на старті поїздки або біля впізнаваного місця курорту та скинь у чат.", points: 30, code: "" },
       { id: 3, diff: "easy", cat: "Вечір", title: "Тост за поїздку", desc: "Скажи короткий, але влучний тост на вечірній посиденьці, щоб усі підтримали.", points: 40, code: "" },
       { id: 4, diff: "easy", cat: "Враження", title: "Миттєвий коментар", desc: "Опиши свій перший спуск або враження від дня одним влучним реченням.", points: 30, code: "" },
-
-      // Середні
       { id: 5, diff: "medium", cat: "Схил", title: "Спуск без падінь", desc: "Проїдь синю або червону трасу від старту до фінішу без жодного падіння.", points: 85, code: "" },
       { id: 6, diff: "medium", cat: "Компанія", title: "Командний кадр", desc: "Збери в кадр мінімум трьох друзів на схилі або біля підйомника в однаковій позі.", points: 75, code: "" },
       { id: 7, diff: "medium", cat: "Секрет", title: "Таємний код", desc: "Знайди схований код у будиночку чи біля спорядження й уведи його тут (тест: BUKO).", points: 90, code: "BUKO" },
       { id: 8, diff: "medium", cat: "Вечір", title: "Історія дня", desc: "Розкажи за вечерею найкумеднішу ситуацію, яка сталася з тобою за день.", points: 70, code: "" },
-
-      // Важчі
       { id: 9, diff: "hard", cat: "Схил", title: "Марафон трас", desc: "Проїдь за один день не менше 5–6 спусків по різних трасах без раннього зливу.", points: 180, code: "" },
       { id: 10, diff: "hard", cat: "Відео", title: "Найкращий кадр у русі", desc: "Зніми динамічне відео або серію фото під час спуску, щоб компанія підтвердила якість.", points: 150, code: "" },
       { id: 11, diff: "hard", cat: "Місія", title: "Секретний агент", desc: "Виконай непомітно для інших задану дію на вечірці так, щоб тебе не одразу спалили.", points: 160, code: "" },
@@ -765,25 +787,46 @@
     ];
 
     const DEFAULT_STATE = {
-      currentUserId: "u1",
-      users: [
-        { id: "u1", name: "Ти", points: 0, xp: 0, completedIds: [], purchases: [] },
-        { id: "u2", name: "Олег", points: 115, xp: 115, completedIds: [2, 5], purchases: [] },
-        { id: "u3", name: "Максим", points: 75, xp: 75, completedIds: [6], purchases: [] },
-        { id: "u4", name: "Іра", points: 35, xp: 35, completedIds: [1], purchases: [] }
-      ],
+      users: [],
       tasks: DEFAULT_TASKS,
       requests: []
     };
 
-    let state = JSON.parse(localStorage.getItem("bukovel_app_jager_v2")) || structuredClone(DEFAULT_STATE);
+    let state = structuredClone(DEFAULT_STATE);
 
-    function save() {
-      localStorage.setItem("bukovel_app_jager_v2", JSON.stringify(state));
+    function ensureCurrentUser(draft) {
+      draft.users = Array.isArray(draft.users) ? draft.users : [];
+      draft.tasks = Array.isArray(draft.tasks) && draft.tasks.length ? draft.tasks : structuredClone(DEFAULT_TASKS);
+      draft.requests = Array.isArray(draft.requests) ? draft.requests : [];
+
+      let u = draft.users.find(x => x.id === me.id);
+      if (!u) {
+        u = { id: me.id, name: me.name, points: 0, xp: 0, completedIds: [], purchases: [] };
+        draft.users.push(u);
+      } else {
+        u.name = me.name;
+        u.completedIds = Array.isArray(u.completedIds) ? u.completedIds : [];
+        u.purchases = Array.isArray(u.purchases) ? u.purchases : [];
+      }
+      return u;
     }
 
-    function getUser(id = state.currentUserId) {
-      return state.users.find(u => u.id === id) || state.users[0];
+    async function saveRemote(nextState) {
+      if (isApplyingRemote) return;
+      state = nextState;
+      renderAll();
+      try {
+        await setDoc(roomRef, state);
+        document.getElementById("syncStatus").textContent = "🟢 Синхронізовано з Firestore";
+      } catch (e) {
+        console.error(e);
+        document.getElementById("syncStatus").textContent = "🔴 Помилка запису в базу";
+        notify("Не вдалося зберегти у базу", true);
+      }
+    }
+
+    function getUser(id = activeUserId) {
+      return state.users.find(u => u.id === id) || ensureCurrentUser(state);
     }
 
     function getRank(xp) {
@@ -799,7 +842,8 @@
     }
 
     function getActiveTasksForUser(user) {
-      const remaining = state.tasks.filter(t => !user.completedIds.includes(t.id));
+      const completed = user.completedIds || [];
+      const remaining = state.tasks.filter(t => !completed.includes(t.id));
       const active = [];
       const usedIds = new Set();
 
@@ -822,47 +866,53 @@
       return { active, remainingCount: remaining.length };
     }
 
-    function switchUser(id) {
-      state.currentUserId = id;
-      save();
-      renderAll();
-      notify(`Перемкнуто на: ${getUser().name}`);
+    function applyRoleVisibility() {
+      const devSwitch = document.getElementById("devSwitcher");
+      devSwitch.classList.toggle("hidden", isTelegram);
+
+      const adminNav = document.getElementById("navAdmin");
+      adminNav.classList.toggle("hidden", !isAdmin);
+      if (!isAdmin && activeTab === "admin") {
+        activeTab = "tasks";
+      }
     }
 
     function renderSwitcher() {
+      if (isTelegram) return;
       const sel = document.getElementById("userSwitcher");
-      sel.innerHTML = state.users.map(u => `<option value="${u.id}" ${u.id === state.currentUserId ? "selected" : ""}>${u.name}</option>`).join("");
+      sel.innerHTML = state.users.map(u =>
+        `<option value="${u.id}" ${u.id === activeUserId ? "selected" : ""}>${u.name}</option>`
+      ).join("");
     }
 
     function renderHeader() {
-      const user = getUser();
+      const user = getUser(me.id);
       document.getElementById("userName").textContent = "🏂 " + user.name;
-      document.getElementById("userPoints").textContent = user.points;
-      const rank = getRank(user.xp);
+      document.getElementById("userPoints").textContent = user.points || 0;
+      const rank = getRank(user.xp || 0);
       document.getElementById("levelName").textContent = rank.title;
 
       if (rank.max === 99999) {
-        document.getElementById("levelNext").textContent = `${user.xp} XP · MAX`;
+        document.getElementById("levelNext").textContent = `${user.xp || 0} XP · MAX`;
         document.getElementById("progressFill").style.width = "100%";
       } else {
-        const pct = Math.min(100, Math.round(((user.xp - rank.min) / (rank.max - rank.min + 1)) * 100));
-        document.getElementById("levelNext").textContent = `${user.xp} / ${rank.max + 1} XP`;
+        const pct = Math.min(100, Math.round((((user.xp || 0) - rank.min) / (rank.max - rank.min + 1)) * 100));
+        document.getElementById("levelNext").textContent = `${user.xp || 0} / ${rank.max + 1} XP`;
         document.getElementById("progressFill").style.width = pct + "%";
       }
     }
 
     function renderTasks() {
-      const user = getUser();
+      const user = getUser(me.id);
       const { active, remainingCount } = getActiveTasksForUser(user);
       const list = document.getElementById("tasksList");
-      const counter = document.getElementById("tasksCounter");
-      counter.textContent = `${active.length} із ${remainingCount} в черзі`;
+      document.getElementById("tasksCounter").textContent = `${active.length} із ${remainingCount} в черзі`;
 
       if (!active.length) {
-        list.innerHTML = `<div class="card"><div class="card-title">🏆 Усі траси пройдено!</div><div class="card-desc">Ти закрив увесь список. Можеш додати нові квести у вкладці «Адмін».</div></div>`;
+        list.innerHTML = `<div class="card"><div class="card-title">🏆 Усі траси пройдено!</div><div class="card-desc">Ти закрив увесь список.</div></div>`;
       } else {
         list.innerHTML = active.map(task => {
-          const pending = state.requests.find(r => r.taskId === task.id && r.userId === user.id && r.status === "pending");
+          const pending = state.requests.find(r => r.taskId === task.id && r.userId === me.id && r.status === "pending");
           const diffInfo = DIFF_META[task.diff] || DIFF_META.medium;
           let actionHtml = "";
 
@@ -872,12 +922,12 @@
             actionHtml = `
               <div class="actions">
                 <input type="text" id="code-${task.id}" placeholder="Введи секретний код" />
-                <button class="btn-green" onclick="submitCode(${task.id})">ОК</button>
+                <button class="btn-green" data-code-task="${task.id}">ОК</button>
               </div>`;
           } else {
             actionHtml = `
               <div class="actions">
-                <button class="btn-primary btn-full" onclick="submitForApproval(${task.id})">Подати на апрув (0/${REQUIRED_VOTES})</button>
+                <button class="btn-primary btn-full" data-submit-task="${task.id}">Подати на апрув (0/${REQUIRED_VOTES})</button>
               </div>`;
           }
 
@@ -902,50 +952,18 @@
 
       const compBox = document.getElementById("completedSummary");
       const compText = document.getElementById("completedText");
-      if (user.completedIds.length > 0) {
+      if ((user.completedIds || []).length > 0) {
         compBox.classList.remove("hidden");
-        compText.textContent = `✓ Зараховано квестів: ${user.completedIds.length} із ${state.tasks.length}. Після підтвердження відкривається наступне.`;
+        compText.textContent = `✓ Зараховано квестів: ${user.completedIds.length} із ${state.tasks.length}.`;
       } else {
         compBox.classList.add("hidden");
       }
     }
 
-    function submitCode(taskId) {
-      const user = getUser();
-      const task = state.tasks.find(t => t.id === taskId);
-      const val = (document.getElementById(`code-${taskId}`).value || "").trim().toUpperCase();
-      if (val !== task.code.toUpperCase()) return notify("Невірний код!", true);
-
-      user.completedIds.push(task.id);
-      user.points += task.points;
-      user.xp += task.points;
-      save();
-      renderAll();
-      notify(`Код вірний! +${task.points} б.`);
-    }
-
-    function submitForApproval(taskId) {
-      const user = getUser();
-      const exists = state.requests.find(r => r.taskId === taskId && r.userId === user.id && r.status === "pending");
-      if (exists) return;
-
-      state.requests.unshift({
-        id: Date.now(),
-        taskId,
-        userId: user.id,
-        votes: [],
-        status: "pending"
-      });
-      save();
-      renderAll();
-      notify("Заявку відправлено друзям!");
-    }
-
     function renderApprovals() {
-      const user = getUser();
       const pendingList = state.requests.filter(r => r.status === "pending");
       const badge = document.getElementById("pendingBadge");
-      const toReviewCount = pendingList.filter(r => r.userId !== user.id && !r.votes.includes(user.id)).length;
+      const toReviewCount = pendingList.filter(r => r.userId !== me.id && !(r.votes || []).includes(me.id)).length;
       badge.textContent = toReviewCount;
       badge.classList.toggle("hidden", toReviewCount === 0);
 
@@ -956,12 +974,13 @@
       }
 
       el.innerHTML = pendingList.map(req => {
-        const author = getUser(req.userId);
-        const task = state.tasks.find(t => t.id === req.taskId);
+        const author = state.users.find(u => u.id === req.userId) || { name: "Гравець" };
+        const task = state.tasks.find(t => t.id === req.taskId) || { title: "Квест", desc: "", diff: "medium" };
         const diffInfo = DIFF_META[task.diff] || DIFF_META.medium;
-        const isAuthor = req.userId === user.id;
-        const alreadyVoted = req.votes.includes(user.id);
-        const voterNames = req.votes.map(vid => getUser(vid).name).join(", ");
+        const votes = req.votes || [];
+        const isAuthor = req.userId === me.id;
+        const alreadyVoted = votes.includes(me.id);
+        const voterNames = votes.map(vid => (state.users.find(u => u.id === vid)?.name || "Учасник")).join(", ");
 
         return `
           <div class="card">
@@ -974,41 +993,20 @@
                 <div class="card-title">${task.title}</div>
                 <div class="card-desc">${task.desc}</div>
               </div>
-              <div class="reward-tag">${req.votes.length}/${REQUIRED_VOTES}</div>
+              <div class="reward-tag">${votes.length}/${REQUIRED_VOTES}</div>
             </div>
             ${voterNames ? `<div class="card-desc" style="margin-top:6px;">Підтвердили: <b>${voterNames}</b></div>` : ""}
             <div class="actions">
-              ${isAuthor ? `<div class="pill pill-pending" style="margin:0;">Ти не можеш підтвердити собі</div>` :
-                alreadyVoted ? `<div class="pill pill-done" style="margin:0;">✓ Ти вже підтвердив</div>` :
-                `<button class="btn-green btn-full" onclick="voteRequest(${req.id})">✓ Підтвердити виконання</button>`
+              ${isAuthor
+                ? `<div class="pill pill-pending" style="margin:0;">Ти не можеш підтвердити собі</div>`
+                : alreadyVoted
+                  ? `<div class="pill pill-done" style="margin:0;">✓ Ти вже підтвердив</div>`
+                  : `<button class="btn-green btn-full" data-vote-req="${req.id}">✓ Підтвердити виконання</button>`
               }
             </div>
           </div>
         `;
       }).join("");
-    }
-
-    function voteRequest(reqId) {
-      const user = getUser();
-      const req = state.requests.find(r => r.id === reqId);
-      if (!req || req.status !== "pending") return;
-      if (req.userId === user.id || req.votes.includes(user.id)) return;
-
-      req.votes.push(user.id);
-
-      if (req.votes.length >= REQUIRED_VOTES) {
-        req.status = "approved";
-        const author = getUser(req.userId);
-        const task = state.tasks.find(t => t.id === req.taskId);
-        author.completedIds.push(task.id);
-        author.points += task.points;
-        author.xp += task.points;
-        notify(`2/2! ${author.name} отримав +${task.points} б.`);
-      } else {
-        notify(`Голос зараховано (${req.votes.length}/${REQUIRED_VOTES})`);
-      }
-      save();
-      renderAll();
     }
 
     function getItemClaimCount(itemId) {
@@ -1022,11 +1020,11 @@
     }
 
     function renderShop() {
-      const user = getUser();
+      const user = getUser(me.id);
       document.getElementById("shopList").innerHTML = SHOP_ITEMS.map(item => {
         const claimed = getItemClaimCount(item.id);
         const soldOut = item.limit !== null && claimed >= item.limit;
-        const canBuy = !soldOut && user.points >= item.cost;
+        const canBuy = !soldOut && (user.points || 0) >= item.cost;
         const btnClass = item.grand ? (canBuy ? "btn-gold" : "btn-muted") : (canBuy ? "btn-primary" : "btn-muted");
         const stockBadge = item.limit !== null
           ? `<span class="stock-pill ${soldOut ? "sold-out" : ""}">${soldOut ? "Закінчився" : `Залишилось: ${item.limit - claimed}/${item.limit}`}</span>`
@@ -1034,7 +1032,7 @@
 
         const btnLabel = soldOut
           ? "Вже забрали"
-          : (canBuy ? "Забрати трофей" : `Ще потрібно ${item.cost - user.points} б.`);
+          : (canBuy ? "Забрати трофей" : `Ще потрібно ${item.cost - (user.points || 0)} б.`);
 
         return `
           <div class="card ${item.grand ? "grand-prize" : ""}">
@@ -1050,19 +1048,21 @@
               <div class="reward-tag">${item.cost} б.</div>
             </div>
             <div class="actions">
-              <button class="${btnClass} btn-full" ${soldOut ? "disabled" : ""} onclick="buyItem(${item.id})">
+              <button class="${btnClass} btn-full" ${soldOut ? "disabled" : ""} data-buy-item="${item.id}">
                 ${btnLabel}
               </button>
             </div>
           </div>`;
       }).join("");
 
-      const inv = document.getElementById("inventoryList");
-      inv.innerHTML = user.purchases.length ? user.purchases.map(p => `
-        <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
-          <div><div class="card-title">${p.title}</div><div class="card-desc">${p.date}</div></div>
-          <div class="pill pill-done" style="margin:0;">Активний</div>
-        </div>`).join("") : `<div class="card"><div class="card-desc">Поки нічого не куплено.</div></div>`;
+      const purchases = user.purchases || [];
+      document.getElementById("inventoryList").innerHTML = purchases.length
+        ? purchases.map(p => `
+            <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+              <div><div class="card-title">${p.title}</div><div class="card-desc">${p.date}</div></div>
+              <div class="pill pill-done" style="margin:0;">Активний</div>
+            </div>`).join("")
+        : `<div class="card"><div class="card-desc">Поки нічого не куплено.</div></div>`;
 
       const allPurchases = [];
       for (const u of state.users) {
@@ -1077,54 +1077,160 @@
       }
       allPurchases.sort((a, b) => b.ts - a.ts);
       document.getElementById("companyTrophiesCount").textContent = `${allPurchases.length}`;
-      const compEl = document.getElementById("companyTrophiesList");
-      compEl.innerHTML = allPurchases.length ? allPurchases.map(p => `
-        <div class="trophy-row">
-          <div>
-            <div class="card-title" style="margin:0;">${p.title}</div>
-            <div class="leader-sub">${p.date}</div>
-          </div>
-          <div class="trophy-who">${p.who}</div>
-        </div>
-      `).join("") : `<div class="card-desc">Ще ніхто з компанії не забрав трофеї.</div>`;
-    }
-
-    function buyItem(itemId) {
-      const user = getUser();
-      const item = SHOP_ITEMS.find(i => i.id === itemId);
-      if (!item) return;
-      const claimed = getItemClaimCount(item.id);
-      if (item.limit !== null && claimed >= item.limit) return notify("Цей трофей уже закінчився!", true);
-      if (user.points < item.cost) return notify("Недостатньо балів!", true);
-
-      const now = Date.now();
-      user.points -= item.cost;
-      user.purchases.unshift({
-        itemId: item.id,
-        title: item.title,
-        grand: item.grand,
-        ts: now,
-        date: new Date(now).toLocaleString("uk-UA", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })
-      });
-      save();
-      renderAll();
-      notify(item.grand ? "🌲 Секрет Карпатського лісу твій!" : "Трофей куплено!");
+      document.getElementById("companyTrophiesList").innerHTML = allPurchases.length
+        ? allPurchases.map(p => `
+            <div class="trophy-row">
+              <div>
+                <div class="card-title" style="margin:0;">${p.title}</div>
+                <div class="leader-sub">${p.date}</div>
+              </div>
+              <div class="trophy-who">${p.who}</div>
+            </div>`).join("")
+        : `<div class="card-desc">Ще ніхто з компанії не забрав трофеї.</div>`;
     }
 
     function renderLeaderboard() {
-      const sorted = [...state.users].sort((a, b) => b.xp - a.xp);
+      const sorted = [...state.users].sort((a, b) => (b.xp || 0) - (a.xp || 0));
       document.getElementById("leaderboardList").innerHTML = sorted.map((u, idx) => `
         <div class="leader-row">
           <div class="rank-num ${idx === 0 ? "top1" : ""}">#${idx + 1}</div>
           <div class="leader-info">
-            <div class="card-title" style="margin:0;">${u.name}${u.id === state.currentUserId ? " (ти)" : ""}</div>
-            <div class="leader-sub">${getRank(u.xp).title}</div>
+            <div class="card-title" style="margin:0;">${u.name}${u.id === me.id ? " (ти)" : ""}</div>
+            <div class="leader-sub">${getRank(u.xp || 0).title}</div>
           </div>
-          <div class="reward-tag">${u.xp} XP</div>
+          <div class="reward-tag">${u.xp || 0} XP</div>
         </div>`).join("");
     }
 
-    function addTask() {
+    function renderTabs() {
+      for (const tab of ["tasks", "approvals", "shop", "leaderboard", "admin"]) {
+        document.getElementById(`tab-${tab}`).classList.toggle("hidden", tab !== activeTab);
+      }
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === activeTab);
+      });
+    }
+
+    function renderAll() {
+      applyRoleVisibility();
+      renderSwitcher();
+      renderHeader();
+      renderTasks();
+      renderApprovals();
+      renderShop();
+      renderLeaderboard();
+      renderTabs();
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const tab = btn.dataset.tab;
+        if (tab === "admin" && !isAdmin) return;
+        activeTab = tab;
+        renderTabs();
+      });
+    });
+
+    document.getElementById("userSwitcher").addEventListener("change", (e) => {
+      activeUserId = e.target.value;
+      renderAll();
+    });
+
+    document.addEventListener("click", async (e) => {
+      const codeBtn = e.target.closest("[data-code-task]");
+      if (codeBtn) {
+        const taskId = Number(codeBtn.dataset.codeTask);
+        const task = state.tasks.find(t => t.id === taskId);
+        const val = (document.getElementById(`code-${taskId}`)?.value || "").trim().toUpperCase();
+        if (!task || val !== (task.code || "").toUpperCase()) return notify("Невірний код!", true);
+
+        const next = structuredClone(state);
+        const user = ensureCurrentUser(next);
+        if (!user.completedIds.includes(task.id)) {
+          user.completedIds.push(task.id);
+          user.points = (user.points || 0) + task.points;
+          user.xp = (user.xp || 0) + task.points;
+        }
+        await saveRemote(next);
+        notify(`Код вірний! +${task.points} б.`);
+        return;
+      }
+
+      const submitBtn = e.target.closest("[data-submit-task]");
+      if (submitBtn) {
+        const taskId = Number(submitBtn.dataset.submitTask);
+        const next = structuredClone(state);
+        ensureCurrentUser(next);
+        const exists = next.requests.find(r => r.taskId === taskId && r.userId === me.id && r.status === "pending");
+        if (exists) return;
+
+        next.requests.unshift({
+          id: Date.now(),
+          taskId,
+          userId: me.id,
+          votes: [],
+          status: "pending"
+        });
+        await saveRemote(next);
+        notify("Заявку відправлено друзям!");
+        return;
+      }
+
+      const voteBtn = e.target.closest("[data-vote-req]");
+      if (voteBtn) {
+        const reqId = Number(voteBtn.dataset.voteReq);
+        const next = structuredClone(state);
+        ensureCurrentUser(next);
+        const req = next.requests.find(r => r.id === reqId && r.status === "pending");
+        if (!req || req.userId === me.id || (req.votes || []).includes(me.id)) return;
+
+        req.votes.push(me.id);
+        if (req.votes.length >= REQUIRED_VOTES) {
+          req.status = "approved";
+          const author = next.users.find(u => u.id === req.userId);
+          const task = next.tasks.find(t => t.id === req.taskId);
+          if (author && task) {
+            author.completedIds = author.completedIds || [];
+            if (!author.completedIds.includes(task.id)) author.completedIds.push(task.id);
+            author.points = (author.points || 0) + task.points;
+            author.xp = (author.xp || 0) + task.points;
+          }
+          notify(`2/2! ${author?.name || "Гравець"} отримав +${task?.points || 0} б.`);
+        } else {
+          notify(`Голос зараховано (${req.votes.length}/${REQUIRED_VOTES})`);
+        }
+        await saveRemote(next);
+        return;
+      }
+
+      const buyBtn = e.target.closest("[data-buy-item]");
+      if (buyBtn) {
+        const itemId = Number(buyBtn.dataset.buyItem);
+        const item = SHOP_ITEMS.find(i => i.id === itemId);
+        if (!item) return;
+
+        const next = structuredClone(state);
+        const user = ensureCurrentUser(next);
+        const claimed = next.users.reduce((acc, u) => acc + (u.purchases || []).filter(p => p.itemId === itemId).length, 0);
+        if (item.limit !== null && claimed >= item.limit) return notify("Цей трофей уже закінчився!", true);
+        if ((user.points || 0) < item.cost) return notify("Недостатньо балів!", true);
+
+        const now = Date.now();
+        user.points -= item.cost;
+        user.purchases.unshift({
+          itemId: item.id,
+          title: item.title,
+          grand: item.grand,
+          ts: now,
+          date: new Date(now).toLocaleString("uk-UA", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })
+        });
+        await saveRemote(next);
+        notify(item.grand ? "🌲 Секрет Карпатського лісу твій!" : "Трофей куплено!");
+      }
+    });
+
+    document.getElementById("btnAddTask").addEventListener("click", async () => {
+      if (!isAdmin) return;
       const title = document.getElementById("newTaskTitle").value.trim();
       const desc = document.getElementById("newTaskDesc").value.trim();
       const diff = document.getElementById("newTaskDiff").value;
@@ -1132,41 +1238,48 @@
       const code = document.getElementById("newTaskCode").value.trim().toUpperCase();
       if (!title || !points || points <= 0) return notify("Вкажи назву і бали", true);
 
-      state.tasks.push({ id: Date.now(), diff, cat: code ? "Секрет" : "Квест", title, desc: desc || "Виконай завдання та отримай бали.", points, code });
-      save();
-      renderTasks();
-      document.getElementById("newTaskTitle").value = "";
-      document.getElementById("newTaskDesc").value = "";
-      document.getElementById("newTaskPoints").value = "";
-      document.getElementById("newTaskCode").value = "";
+      const next = structuredClone(state);
+      next.tasks.push({ id: Date.now(), diff, cat: code ? "Секрет" : "Квест", title, desc: desc || "Виконай завдання та отримай бали.", points, code });
+      await saveRemote(next);
+      ["newTaskTitle", "newTaskDesc", "newTaskPoints", "newTaskCode"].forEach(id => { document.getElementById(id).value = ""; });
       notify("Завдання додано в чергу!");
-    }
+    });
 
-    function resetProgress() {
-      localStorage.removeItem("bukovel_app_jager_v2");
-      state = structuredClone(DEFAULT_STATE);
+    document.getElementById("btnResetRoom").addEventListener("click", async () => {
+      if (!isAdmin) return;
+      const next = structuredClone(DEFAULT_STATE);
+      ensureCurrentUser(next);
+      await saveRemote(next);
+      notify("Дані кімнати скинуто");
+    });
+
+    async function boot() {
       renderAll();
-      notify("Дані скинуто");
+      try {
+        const snap = await getDoc(roomRef);
+        if (!snap.exists()) {
+          const initial = structuredClone(DEFAULT_STATE);
+          ensureCurrentUser(initial);
+          await setDoc(roomRef, initial);
+        }
+
+        onSnapshot(roomRef, (docSnap) => {
+          if (!docSnap.exists()) return;
+          isApplyingRemote = true;
+          state = { ...structuredClone(DEFAULT_STATE), ...docSnap.data() };
+          ensureCurrentUser(state);
+          activeUserId = me.id;
+          document.getElementById("syncStatus").textContent = "🟢 Онлайн · bukovel_rooms/trip_2026";
+          renderAll();
+          isApplyingRemote = false;
+        });
+      } catch (e) {
+        console.error(e);
+        document.getElementById("syncStatus").textContent = "🔴 Немає доступу до Firestore (перевір Rules)";
+      }
     }
 
-    function switchTab(tab, btn) {
-      ["tasks", "approvals", "shop", "leaderboard", "admin"].forEach(t => {
-        document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
-      });
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-    }
-
-    function renderAll() {
-      renderSwitcher();
-      renderHeader();
-      renderTasks();
-      renderApprovals();
-      renderShop();
-      renderLeaderboard();
-    }
-
-    renderAll();
+    boot();
   </script>
 </body>
 </html>
