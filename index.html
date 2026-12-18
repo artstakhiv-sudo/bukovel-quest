@@ -264,4 +264,598 @@
     .diff-easy { background: rgba(34, 197, 94, 0.18); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.35); }
     .diff-medium { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); }
     .diff-hard { background: rgba(232, 93, 4, 0.22); color: #fdba74; border: 1px solid rgba(232, 93, 4, 0.5); }
-    .diff-grand { background: linear-gradient(9
+    .diff-grand { background: linear-gradient(90deg, var(--orange), var(--gold)); color: #0b1913; }
+    .cat-tag {
+      font-size: 10px; padding: 2px 7px; border-radius: 5px;
+      background: rgba(212, 160, 58, 0.12); color: var(--gold-light);
+      border: 1px solid rgba(212, 160, 58, 0.22); font-weight: 600;
+    }
+    .reward-tag {
+      font-family: 'Oswald', sans-serif;
+      background: rgba(0, 0, 0, 0.42);
+      border: 1px solid var(--gold);
+      color: var(--gold-light);
+      font-size: 14px;
+      padding: 3px 9px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .actions { margin-top: 11px; display: flex; gap: 8px; }
+    input, select.form-select {
+      width: 100%;
+      background: rgba(7, 19, 14, 0.92);
+      border: 1px solid rgba(212, 160, 58, 0.32);
+      color: var(--text-cream);
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+    button {
+      border: none; border-radius: 9px; padding: 10px 13px;
+      font-family: 'Oswald', sans-serif; font-size: 14px; letter-spacing: 0.6px;
+      text-transform: uppercase; cursor: pointer;
+    }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, var(--orange), #c84b00); color: #fff; }
+    .btn-green { background: linear-gradient(135deg, #2d6a4f, #1b4332); color: #d8f3dc; border: 1px solid #52b788; }
+    .btn-gold { background: linear-gradient(135deg, #f48c06, #d4a03a); color: #0b1611; font-weight: 700; }
+    .btn-danger { background: linear-gradient(135deg, var(--danger), #7f1d1d); color: #fee2e2; }
+    .btn-muted { background: rgba(255, 255, 255, 0.08); color: var(--text-muted); }
+    .btn-full { width: 100%; }
+
+    .pill { display: inline-flex; margin-top: 10px; font-size: 12px; font-weight: 600; padding: 5px 11px; border-radius: 99px; }
+    .pill-pending { color: var(--gold-light); background: rgba(212, 160, 58, 0.16); border: 1px solid rgba(212, 160, 58, 0.38); }
+    .pill-done { color: #86efac; background: rgba(34, 197, 94, 0.15); border: 1px solid rgba(74, 222, 128, 0.3); }
+
+    .roulette-box {
+      text-align: center;
+      padding: 20px 14px;
+      border-radius: 14px;
+      background: rgba(7, 19, 14, 0.85);
+      border: 1px solid var(--border-gold);
+      margin-bottom: 12px;
+    }
+    .roulette-reel {
+      font-family: 'Oswald', sans-serif;
+      font-size: 24px;
+      color: var(--gold-light);
+      min-height: 36px;
+      letter-spacing: 1px;
+    }
+
+    .leader-row, .trophy-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 10px 0; border-bottom: 1px solid rgba(212, 160, 58, 0.15);
+    }
+    .leader-row:last-child, .trophy-row:last-child { border-bottom: none; }
+    .rank-num { font-family: 'Oswald', sans-serif; width: 32px; font-size: 17px; color: var(--orange-bright); }
+    .rank-num.top1 { color: var(--gold-light); font-size: 20px; }
+    .leader-info { flex: 1; }
+    .leader-sub { font-size: 12px; color: var(--text-muted); }
+
+    .tab-bar {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: rgba(7, 19, 14, 0.96); backdrop-filter: blur(12px);
+      border-top: 1.5px solid rgba(212, 160, 58, 0.35);
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+      padding: 8px 4px 12px; z-index: 40;
+    }
+    .tab-btn {
+      position: relative; background: transparent; color: var(--text-muted);
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-family: 'Inter', sans-serif; font-size: 10px; font-weight: 600;
+      text-transform: uppercase; padding: 4px 2px;
+    }
+    .tab-btn.active { color: var(--orange-bright); }
+    .badge-dot {
+      position: absolute; top: -2px; right: 16%;
+      background: var(--orange); color: #fff; font-size: 9px; font-weight: 700;
+      padding: 1px 5px; border-radius: 99px;
+    }
+
+    /* Модалка правил при першому вході */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 80;
+      background: rgba(4, 10, 7, 0.84); backdrop-filter: blur(6px);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-card {
+      width: 100%; max-width: 460px;
+      background: linear-gradient(160deg, #162e24, #0b1913);
+      border: 1.5px solid var(--gold); border-radius: 18px; padding: 18px;
+    }
+    .rule-item { font-size: 13px; color: var(--text-cream); margin-bottom: 10px; line-height: 1.45; }
+
+    .hidden { display: none !important; }
+    .toast {
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+      background: linear-gradient(135deg, #2d6a4f, #1b4332);
+      border: 1px solid var(--gold); color: var(--text-cream);
+      padding: 10px 18px; border-radius: 99px; font-size: 13px; font-weight: 700;
+      z-index: 100; opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+    }
+    .toast.show { opacity: 1; }
+    .toast.err { background: linear-gradient(135deg, #b91c1c, #7f1d1d); }
+  </style>
+</head>
+<body>
+  <!-- Делікатний фон з пляшкою Єгермайстра -->
+  <div class="bg-bottle-wrap" aria-hidden="true">
+    <svg class="bg-bottle-svg" viewBox="0 0 220 520" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Кришка та горло -->
+      <rect x="88" y="12" width="44" height="36" rx="8" fill="#183327" stroke="#d4a03a" stroke-width="3"/>
+      <path d="M90 48H130L142 118C144 128 152 135 162 142L182 156C191 163 196 174 196 186V474C196 491 182 504 165 504H55C38 504 24 491 24 474V186C24 174 29 163 38 156L58 142C68 135 76 128 78 118L90 48Z" fill="#0d2219" stroke="#d4a03a" stroke-width="4"/>
+      <!-- Скляні відблиски -->
+      <path d="M44 185V468" stroke="#f0c96b" stroke-opacity="0.35" stroke-width="7" stroke-linecap="round"/>
+      <path d="M174 195V458" stroke="#f0c96b" stroke-opacity="0.18" stroke-width="4" stroke-linecap="round"/>
+      <!-- Етикетка -->
+      <rect x="40" y="216" width="140" height="176" rx="10" fill="#14291f" stroke="#e85d04" stroke-width="3"/>
+      <rect x="48" y="224" width="124" height="160" rx="6" stroke="#d4a03a" stroke-width="1.5"/>
+      <!-- Схематичні роги оленя та хрест -->
+      <path d="M110 245V306M92 262L110 278L128 262M84 244L92 262M136 244L128 262M92 288H128" stroke="#f0c96b" stroke-width="3" stroke-linecap="round"/>
+      <text x="110" y="344" text-anchor="middle" fill="#f5efe2" font-family="Oswald, sans-serif" font-size="18" letter-spacing="2">JÄGERMEISTER</text>
+      <text x="110" y="366" text-anchor="middle" fill="#f48c06" font-family="Inter, sans-serif" font-size="10" letter-spacing="3">BUKOVEL 56°</text>
+    </svg>
+  </div>
+
+  <div class="snow-layer" id="snowLayer"></div>
+  <div id="toast" class="toast"></div>
+
+  <!-- Модалка правил -->
+  <div class="modal-backdrop hidden" id="rulesModal">
+    <div class="modal-card">
+      <div class="card-title" style="font-size:21px;color:var(--gold-light);margin-bottom:10px;">🌲 Правила Буковельського квесту</div>
+      <div class="rule-item">🎿 <b>Траси-квести:</b> виконуй завдання, подавай на апрув — потрібно <b>2 підтвердження друзів</b>.</div>
+      <div class="rule-item">🎰 <b>Рулетка:</b> крути бонусний челендж на вечір чи схил. Очки йдуть після апруву 2/2.</div>
+      <div class="rule-item">🎁 <b>Лавка трофеїв:</b> обмінюй бали на глінтвейн, імунітет або лімітований головний приз.</div>
+      <div class="rule-item">🥂 <b>Без душноти:</b> у багатьох завдань є безалкогольна альтернатива — грають усі.</div>
+      <button class="btn-primary btn-full" id="btnAcceptRules">Прийняв, погнали</button>
+    </div>
+  </div>
+
+  <div class="app-wrap">
+    <div class="dev-switcher" id="devSwitcher">
+      <span>🧪 Локальний режим:</span>
+      <select id="userSwitcher"></select>
+    </div>
+
+    <div class="hero-card">
+      <div class="brand-bar">
+        <div class="brand-title">🌲 BUKOVEL QUEST</div>
+        <div class="brand-right">
+          <span class="day-chip" id="dayChip">День 1 з 4</span>
+          <button class="rules-btn" id="btnOpenRules">Правила</button>
+        </div>
+      </div>
+
+      <div class="header-top">
+        <div class="user-name" id="userName">🏂 Гравець</div>
+        <div class="points-badge">★ <span id="userPoints">0</span> Б.</div>
+      </div>
+
+      <div class="meta-line">
+        <span id="rankPosition">Позиція: —</span>
+        <span class="sync-ok" id="syncStatus">Підключення...</span>
+      </div>
+
+      <div class="level-row">
+        <span id="levelName">❄️ Турист на підйомнику</span>
+        <span id="levelNext">0 / 150 XP</span>
+      </div>
+      <div class="progress-bg">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <div id="tab-tasks">
+      <div class="section-title">
+        <span>🏂 Активні траси-квести</span>
+        <span class="sub-counter" id="tasksCounter">0 / 3</span>
+      </div>
+      <div id="tasksList"></div>
+    </div>
+
+    <div id="tab-roulette" class="hidden">
+      <div class="section-title">
+        <span>🎰 Лісова рулетка</span>
+        <span class="sub-counter">Бонус 2/2</span>
+      </div>
+      <div class="roulette-box">
+        <div class="roulette-reel" id="rouletteTitle">Натисни «Крутити»</div>
+        <div class="card-desc" id="rouletteDesc" style="margin-top:6px;">Випадковий челендж для компанії. Після виконання — у вкладку «Апруви».</div>
+        <div class="actions" style="justify-content:center;">
+          <button class="btn-gold" id="btnSpin">Крутити</button>
+          <button class="btn-green hidden" id="btnRouletteSubmit">Подати на апрув</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-approvals" class="hidden">
+      <div class="section-title">
+        <span>✅ Апруви компанії</span>
+        <span class="sub-counter">мін. 2 голоси</span>
+      </div>
+      <div id="approvalsList"></div>
+    </div>
+
+    <div id="tab-shop" class="hidden">
+      <div class="section-title"><span>🎁 Лавка трофеїв</span></div>
+      <div id="shopList"></div>
+      <div class="section-title"><span>🧾 Мої трофеї</span></div>
+      <div id="inventoryList"></div>
+      <div class="section-title">
+        <span>👥 Трофеї компанії</span>
+        <span class="sub-counter" id="companyTrophiesCount">0</span>
+      </div>
+      <div class="card" id="companyTrophiesList"></div>
+    </div>
+
+    <div id="tab-leaderboard" class="hidden">
+      <div class="section-title"><span>🏆 Топ схилу</span></div>
+      <div class="card" id="leaderboardList"></div>
+    </div>
+
+    <div id="tab-admin" class="hidden">
+      <div class="section-title"><span>⚙️ Адмін-панель</span></div>
+      <div class="card">
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <select id="daySelect" class="form-select">
+            <option value="1">День 1 з 4</option>
+            <option value="2">День 2 з 4</option>
+            <option value="3">День 3 з 4</option>
+            <option value="4">День 4 з 4</option>
+          </select>
+          <input type="text" id="newTaskTitle" placeholder="Назва завдання" />
+          <input type="text" id="newTaskDesc" placeholder="Короткий опис" />
+          <input type="text" id="newTaskAlt" placeholder="Безалкогольна альтернатива (опціонально)" />
+          <select id="newTaskDiff" class="form-select">
+            <option value="easy">Зелена траса · Легке</option>
+            <option value="medium">Синя траса · Середнє</option>
+            <option value="hard">Чорна траса · Важче</option>
+          </select>
+          <input type="number" id="newTaskPoints" placeholder="Бали / XP" />
+          <button class="btn-primary" id="btnAddTask">+ Додати завдання</button>
+          <button class="btn-danger" id="btnResetRoom">Скинути кімнату trip_2026</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-bar">
+    <button class="tab-btn active" data-tab="tasks">🎿<span>Квести</span></button>
+    <button class="tab-btn" data-tab="roulette">🎰<span>Рулетка</span></button>
+    <button class="tab-btn" data-tab="approvals">✅<span>Апруви</span><span id="pendingBadge" class="badge-dot hidden">0</span></button>
+    <button class="tab-btn" data-tab="shop">🎁<span>Призи</span></button>
+    <button class="tab-btn" data-tab="leaderboard">🏆<span>Топ</span></button>
+    <button class="tab-btn hidden" id="navAdmin" data-tab="admin">⚙️<span>Адмін</span></button>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyACvKom0Pc5c-BboFKvki4g5lAunjHfc_g",
+      authDomain: "bukovel-quest.firebaseapp.com",
+      projectId: "bukovel-quest",
+      storageBucket: "bukovel-quest.firebasestorage.app",
+      messagingSenderId: "194966991254",
+      appId: "1:194966991254:web:6fb36e1e9af8120db96db7",
+      measurementId: "G-6NXQ4DN8GF"
+    };
+
+    const ADMIN_IDS = new Set([615812399]);
+    const REQUIRED_VOTES = 2;
+    const MAX_ACTIVE_TASKS = 3;
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const roomRef = doc(db, "bukovel_rooms", "trip_2026");
+
+    (function initSnow() {
+      const layer = document.getElementById("snowLayer");
+      for (let i = 0; i < 22; i++) {
+        const f = document.createElement("div");
+        const near = i % 3 === 0;
+        const size = near ? 5 : 3;
+        f.className = "flake";
+        f.style.width = size + "px";
+        f.style.height = size + "px";
+        f.style.opacity = near ? "0.42" : "0.18";
+        f.style.left = Math.random() * 100 + "vw";
+        f.style.animationDuration = (near ? 8 : 15) + Math.random() * 8 + "s";
+        f.style.animationDelay = (-Math.random() * 14) + "s";
+        layer.appendChild(f);
+      }
+    })();
+
+    const tg = window.Telegram?.WebApp;
+    tg?.ready?.();
+    tg?.expand?.();
+    const tgUser = tg?.initDataUnsafe?.user;
+    const isTelegram = Boolean(tgUser?.id);
+    const me = isTelegram
+      ? { id: `tg_${tgUser.id}`, name: [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ") || tgUser.username || `Rider_${tgUser.id}` }
+      : { id: "local_preview", name: "Preview Rider" };
+    const isAdmin = isTelegram && ADMIN_IDS.has(Number(tgUser.id));
+
+    const ROULETTE_POOL = [
+      { title: "🦌 Олень Мішлен", desc: "Подай шот/напій як страву високої кухні з 30-секундним оглядом.", alt: "Лимонад/кава з корицею в келиху.", points: 75 },
+      { title: "🎙️ Коментатор схилу", desc: "Прокоментуй спуск друга в прямому ефірі голосом спортивного коментатора.", alt: "Те саме для настільної гри або прогулянки.", points: 65 },
+      { title: "📸 Папараці вечора", desc: "Зроби найсмішніший кадр компанії без постановки.", alt: "Колаж із 3 фото дня.", points: 60 },
+      { title: "🧊 Сніговий олімпієць", desc: "Перестрибни міні-сніжки з позою чемпіона.", alt: "Баланс на одній нозі 20 сек.", points: 55 }
+    ];
+
+    const DEFAULT_TASKS = [
+      { id: 1, diff: "easy", cat: "Старт", title: "Ранкова кава або чай", desc: "Зроби комусь із компанії гарячий напій до виходу на схил.", alt: "Тепла вода з лимоном або какао.", points: 35 },
+      { id: 2, diff: "medium", cat: "Схил", title: "Спуск без падінь", desc: "Пройди синю або червону трасу від старту до фінішу без жодного падіння.", alt: "", points: 85 },
+      { id: 3, diff: "hard", cat: "Витривалість", title: "Марафон трас", desc: "Зроби за день мінімум 5–6 спусків без раннього зливу.", alt: "", points: 180 }
+    ];
+
+    const SHOP_ITEMS = [
+      { id: 1, title: "☕ Глінтвейн за рахунок компанії", desc: "Напій на схилі чи ввечері.", cost: 120, grand: false, limit: null },
+      { id: 2, title: "🛡️ Імунітет («Анти-штраф»)", desc: "Відмова від одного приколу чи спору.", cost: 320, grand: false, limit: 2 },
+      { id: 3, title: "🌲 Секрет Карпатського лісу", desc: "Лімітований фінальний трофей поїздки.", cost: 520, grand: true, limit: 1 }
+    ];
+
+    const RANKS = [
+      { min: 0, max: 149, title: "❄️ Турист на підйомнику" },
+      { min: 150, max: 349, title: "🎿 Людина-Глінтвейн" },
+      { min: 350, max: 599, title: "🏂 Підкорювач схилів" },
+      { min: 600, max: 99999, title: "👑 Легенда Буковелю" }
+    ];
+
+    let state = { day: 1, users: [], tasks: DEFAULT_TASKS, requests: [] };
+    let activeTab = "tasks";
+    let activeUserId = me.id;
+    let rolledItem = null;
+    let isApplyingRemote = false;
+
+    function notify(text, err = false) {
+      const el = document.getElementById("toast");
+      el.textContent = text;
+      el.className = "toast show" + (err ? " err" : "");
+      setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function ensureUser(draft) {
+      draft.users = draft.users || [];
+      draft.tasks = draft.tasks?.length ? draft.tasks : structuredClone(DEFAULT_TASKS);
+      draft.requests = draft.requests || [];
+      let u = draft.users.find(x => x.id === me.id);
+      if (!u) {
+        u = { id: me.id, name: me.name, points: 0, xp: 0, completedIds: [], purchases: [] };
+        draft.users.push(u);
+      } else {
+        u.name = me.name;
+      }
+      return u;
+    }
+
+    async function saveRemote(next) {
+      if (isApplyingRemote) return;
+      state = next;
+      renderAll();
+      try {
+        await setDoc(roomRef, state);
+        document.getElementById("syncStatus").textContent = "🟢 Онлайн · trip_2026";
+      } catch (e) {
+        console.error(e);
+        notify("Помилка запису в Firestore", true);
+      }
+    }
+
+    function renderAll() {
+      document.getElementById("devSwitcher").classList.toggle("hidden", isTelegram);
+      document.getElementById("navAdmin").classList.toggle("hidden", !isAdmin);
+      if (!isAdmin && activeTab === "admin") activeTab = "tasks";
+      document.getElementById("dayChip").textContent = `День ${state.day || 1} з 4`;
+
+      const sorted = [...(state.users || [])].sort((a, b) => (b.xp || 0) - (a.xp || 0));
+      const pos = sorted.findIndex(u => u.id === me.id);
+      const user = sorted[pos] || { name: me.name, points: 0, xp: 0, completedIds: [], purchases: [] };
+      const rank = RANKS.find(r => (user.xp || 0) >= r.min && (user.xp || 0) <= r.max) || RANKS.at(-1);
+
+      document.getElementById("userName").textContent = "🏂 " + user.name;
+      document.getElementById("userPoints").textContent = user.points || 0;
+      document.getElementById("rankPosition").textContent = `Позиція: ${pos >= 0 ? `#${pos + 1} з ${sorted.length}` : "—"}`;
+      document.getElementById("levelName").textContent = rank.title;
+      document.getElementById("levelNext").textContent = `${user.xp || 0} XP`;
+      document.getElementById("progressFill").style.width = Math.min(100, Math.round(((user.xp || 0) % 150) / 150 * 100)) + "%";
+
+      const remaining = state.tasks.filter(t => !(user.completedIds || []).includes(t.id)).slice(0, MAX_ACTIVE_TASKS);
+      document.getElementById("tasksCounter").textContent = `${remaining.length} / ${MAX_ACTIVE_TASKS}`;
+      document.getElementById("tasksList").innerHTML = remaining.map(t => {
+        const pending = state.requests.find(r => r.taskId === t.id && r.userId === me.id && r.status === "pending");
+        return `
+          <div class="card">
+            <div class="badges-row"><span class="diff-tag diff-${t.diff}">${t.diff}</span><span class="cat-tag">${t.cat}</span></div>
+            <div class="card-header"><div><div class="card-title">${t.title}</div><div class="card-desc">${t.desc}</div></div><div class="reward-tag">+${t.points}</div></div>
+            ${t.alt ? `<div class="alt-note">Б/А варіант: ${t.alt}</div>` : ""}
+            ${pending
+              ? `<div class="pill pill-pending">⏳ На перевірці (${pending.votes.length}/${REQUIRED_VOTES})</div>`
+              : `<div class="actions"><button class="btn-primary btn-full" data-submit-task="${t.id}">Подати на апрув (0/${REQUIRED_VOTES})</button></div>`}
+          </div>`;
+      }).join("") || `<div class="card"><div class="card-desc">Усі квести закрито!</div></div>`;
+
+      const pendingList = state.requests.filter(r => r.status === "pending");
+      const toReview = pendingList.filter(r => r.userId !== me.id && !(r.votes || []).includes(me.id)).length;
+      const badge = document.getElementById("pendingBadge");
+      badge.textContent = toReview;
+      badge.classList.toggle("hidden", toReview === 0);
+
+      document.getElementById("approvalsList").innerHTML = pendingList.map(r => {
+        const author = state.users.find(u => u.id === r.userId)?.name || "Гравець";
+        const already = (r.votes || []).includes(me.id);
+        const isSelf = r.userId === me.id;
+        return `
+          <div class="card">
+            <div class="card-header"><div><div class="card-title">${r.title}</div><div class="card-desc">Подав: ${author}</div></div><div class="reward-tag">${r.votes.length}/${REQUIRED_VOTES}</div></div>
+            <div class="actions">
+              ${isSelf ? `<div class="pill pill-pending" style="margin:0">Чекає голосів друзів</div>`
+                : already ? `<div class="pill pill-done" style="margin:0">✓ Підтверджено</div>`
+                : `<button class="btn-green btn-full" data-vote="${r.id}">✓ Підтвердити</button>`}
+            </div>
+          </div>`;
+      }).join("") || `<div class="card"><div class="card-desc">Заявок немає.</div></div>`;
+
+      document.getElementById("shopList").innerHTML = SHOP_ITEMS.map(item => {
+        const claimed = state.users.reduce((s, u) => s + (u.purchases || []).filter(p => p.itemId === item.id).length, 0);
+        const soldOut = item.limit !== null && claimed >= item.limit;
+        const canBuy = !soldOut && (user.points || 0) >= item.cost;
+        return `
+          <div class="card ${item.grand ? "grand-prize" : ""}">
+            <div class="card-header"><div><div class="card-title">${item.title}</div><div class="card-desc">${item.desc}</div></div><div class="reward-tag">${item.cost} б.</div></div>
+            <div class="actions"><button class="${item.grand ? "btn-gold" : "btn-primary"} btn-full" ${!canBuy ? "disabled" : ""} data-buy="${item.id}">${soldOut ? "Закінчився" : "Забрати трофей"}</button></div>
+          </div>`;
+      }).join("");
+
+      document.getElementById("inventoryList").innerHTML = (user.purchases || []).map(p => `<div class="card"><div class="card-title">${p.title}</div></div>`).join("") || `<div class="card"><div class="card-desc">Поки порожньо.</div></div>`;
+
+      const allP = state.users.flatMap(u => (u.purchases || []).map(p => ({ who: u.name, title: p.title })));
+      document.getElementById("companyTrophiesCount").textContent = allP.length;
+      document.getElementById("companyTrophiesList").innerHTML = allP.map(p => `<div class="trophy-row"><span>${p.title}</span><b>${p.who}</b></div>`).join("") || `<div class="card-desc">Ще ніхто не брав.</div>`;
+
+      document.getElementById("leaderboardList").innerHTML = sorted.map((u, i) => `
+        <div class="leader-row">
+          <div class="rank-num ${i === 0 ? "top1" : ""}">#${i + 1}</div>
+          <div class="leader-info"><div class="card-title" style="margin:0">${u.name}</div><div class="leader-sub">${u.points || 0} Б.</div></div>
+          <div class="reward-tag">${u.xp || 0} XP</div>
+        </div>`).join("");
+
+      for (const t of ["tasks", "roulette", "approvals", "shop", "leaderboard", "admin"]) {
+        document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== activeTab);
+      }
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === activeTab));
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => {
+      if (b.dataset.tab === "admin" && !isAdmin) return;
+      activeTab = b.dataset.tab;
+      renderAll();
+    }));
+
+    document.getElementById("btnOpenRules").addEventListener("click", () => document.getElementById("rulesModal").classList.remove("hidden"));
+    document.getElementById("btnAcceptRules").addEventListener("click", () => {
+      localStorage.setItem("bukovel_rules_seen", "1");
+      document.getElementById("rulesModal").classList.add("hidden");
+    });
+
+    document.getElementById("btnSpin").addEventListener("click", () => {
+      rolledItem = ROULETTE_POOL[Math.floor(Math.random() * ROULETTE_POOL.length)];
+      document.getElementById("rouletteTitle").textContent = `${rolledItem.title} (+${rolledItem.points})`;
+      document.getElementById("rouletteDesc").textContent = `${rolledItem.desc} · Б/А: ${rolledItem.alt}`;
+      document.getElementById("btnRouletteSubmit").classList.remove("hidden");
+    });
+
+    document.getElementById("btnRouletteSubmit").addEventListener("click", async () => {
+      if (!rolledItem) return;
+      const next = structuredClone(state);
+      ensureUser(next);
+      next.requests.unshift({ id: Date.now(), taskId: null, title: rolledItem.title, points: rolledItem.points, userId: me.id, votes: [], status: "pending" });
+      await saveRemote(next);
+      notify("Рулетку відправлено на апрув 2/2!");
+    });
+
+    document.addEventListener("click", async (e) => {
+      const subId = e.target.closest("[data-submit-task]")?.dataset.submitTask;
+      if (subId) {
+        const task = state.tasks.find(t => t.id === Number(subId));
+        if (!task) return;
+        const next = structuredClone(state);
+        ensureUser(next);
+        next.requests.unshift({ id: Date.now(), taskId: task.id, title: task.title, points: task.points, userId: me.id, votes: [], status: "pending" });
+        await saveRemote(next);
+        notify("Заявку подано!");
+      }
+      const voteId = e.target.closest("[data-vote]")?.dataset.vote;
+      if (voteId) {
+        const next = structuredClone(state);
+        const req = next.requests.find(r => r.id === Number(voteId) && r.status === "pending");
+        if (!req || req.userId === me.id || req.votes.includes(me.id)) return;
+        req.votes.push(me.id);
+        if (req.votes.length >= REQUIRED_VOTES) {
+          req.status = "approved";
+          const author = next.users.find(u => u.id === req.userId);
+          if (author) {
+            author.points = (author.points || 0) + req.points;
+            author.xp = (author.xp || 0) + req.points;
+            if (req.taskId) author.completedIds = [...new Set([...(author.completedIds || []), req.taskId])];
+          }
+          notify(`2/2! Зараховано +${req.points}`);
+        }
+        await saveRemote(next);
+      }
+      const buyId = e.target.closest("[data-buy]")?.dataset.buy;
+      if (buyId) {
+        const item = SHOP_ITEMS.find(i => i.id === Number(buyId));
+        const next = structuredClone(state);
+        const user = ensureUser(next);
+        if (!item || (user.points || 0) < item.cost) return;
+        user.points -= item.cost;
+        user.purchases = [...(user.purchases || []), { itemId: item.id, title: item.title }];
+        await saveRemote(next);
+        notify("Трофей забрано!");
+      }
+    });
+
+    document.getElementById("btnAddTask").addEventListener("click", async () => {
+      if (!isAdmin) return;
+      const title = document.getElementById("newTaskTitle").value.trim();
+      const points = parseInt(document.getElementById("newTaskPoints").value, 10);
+      if (!title || !points) return notify("Вкажи назву і бали", true);
+      const next = structuredClone(state);
+      next.day = Number(document.getElementById("daySelect").value);
+      next.tasks.push({
+        id: Date.now(),
+        diff: document.getElementById("newTaskDiff").value,
+        cat: "Адмін",
+        title,
+        desc: document.getElementById("newTaskDesc").value.trim() || "Завдання від організатора.",
+        alt: document.getElementById("newTaskAlt").value.trim(),
+        points
+      });
+      await saveRemote(next);
+      notify("Квест додано!");
+    });
+
+    document.getElementById("btnResetRoom").addEventListener("click", async () => {
+      if (!isAdmin) return;
+      const next = { day: 1, users: [], tasks: structuredClone(DEFAULT_TASKS), requests: [] };
+      ensureUser(next);
+      await saveRemote(next);
+      notify("Кімнату скинуто");
+    });
+
+    async function boot() {
+      if (!localStorage.getItem("bukovel_rules_seen")) {
+        document.getElementById("rulesModal").classList.remove("hidden");
+      }
+      renderAll();
+      try {
+        const snap = await getDoc(roomRef);
+        if (!snap.exists()) {
+          const initial = { day: 1, users: [], tasks: structuredClone(DEFAULT_TASKS), requests: [] };
+          ensureUser(initial);
+          await setDoc(roomRef, initial);
+        }
+        onSnapshot(roomRef, (d) => {
+          if (!d.exists()) return;
+          isApplyingRemote = true;
+          state = { day: 1, users: [], tasks: DEFAULT_TASKS, requests: [], ...d.data() };
+          ensureUser(state);
+          document.getElementById("syncStatus").textContent = "🟢 Онлайн · trip_2026";
+          renderAll();
+          isApplyingRemote = false;
+        });
+      } catch (e) {
+        console.error(e);
+        document.getElementById("syncStatus").textContent = "🔴 Перевір Firestore Rules";
+      }
+    }
+    boot();
+  </script>
+</body>
+</html>
