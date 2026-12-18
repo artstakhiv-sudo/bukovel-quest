@@ -468,6 +468,31 @@
     }
     .toast.show { opacity: 1; }
     .toast.err { background: linear-gradient(135deg, #b91c1c, #7f1d1d); }
+    .proof-box {
+      margin-top: 9px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid rgba(212, 160, 58, 0.28);
+      background: rgba(5, 13, 10, 0.75);
+    }
+    .proof-media {
+      width: 100%;
+      max-height: 240px;
+      object-fit: cover;
+      display: block;
+      cursor: zoom-in;
+    }
+    .proof-note {
+      padding: 7px 10px;
+      font-size: 12px;
+      color: var(--text-cream);
+      border-top: 1px solid rgba(212, 160, 58, 0.16);
+    }
+    .upload-progress {
+      font-size: 12px;
+      color: var(--gold-light);
+      margin-top: 6px;
+    }
   </style>
 </head>
 <body>
@@ -487,6 +512,32 @@
 
   <div class="snow-layer" id="snowLayer"></div>
   <div id="toast" class="toast"></div>
+
+  <div class="modal-backdrop hidden" id="proofModal">
+    <div class="modal-card">
+      <div class="card-title" id="proofModalTitle" style="font-size:20px;color:var(--gold-light);margin-bottom:8px;">📸 Підтвердження виконання</div>
+      <div class="card-desc" id="proofModalSub" style="margin-bottom:10px;"></div>
+      <div style="display:flex;flex-direction:column;gap:9px;">
+        <input type="file" id="proofFileInput" accept="image/*,video/*" capture="environment" style="padding:8px;background:rgba(7,19,14,0.92);border:1px solid rgba(212,160,58,0.32);border-radius:9px;color:var(--text-cream);font-size:12px;" />
+        <div id="proofPreviewWrap" class="hidden proof-box"></div>
+        <input type="text" id="proofNoteInput" placeholder="Короткий коментар (необов’язково)" />
+        <div id="proofUploadStatus" class="upload-progress hidden"></div>
+        <div class="actions" style="margin-top:4px;">
+          <button class="btn-shield" id="btnCancelProof">Скасувати</button>
+          <button class="btn-primary" id="btnConfirmProof">Відправити на апрув</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="lightboxModal">
+    <div class="modal-card" style="padding:12px;">
+      <div id="lightboxBody" class="proof-box" style="margin-top:0;"></div>
+      <div class="actions" style="margin-top:10px;">
+        <button class="btn-shield btn-full" id="btnCloseLightbox">Закрити</button>
+      </div>
+    </div>
+  </div>
 
   <div class="modal-backdrop hidden" id="rulesModal">
     <div class="modal-card">
@@ -670,6 +721,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getStorage, ref as storageRef, uploadBytesResumable, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyACvKom0Pc5c-BboFKvki4g5lAunjHfc_g",
@@ -690,6 +742,7 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+    const storage = getStorage(app);
     const roomRef = doc(db, "bukovel_rooms", "trip_2026");
 
     (function initSnow() {
@@ -941,6 +994,13 @@
               <div><div class="card-title">${r.title}</div><div class="card-desc">Подав: ${author}</div></div>
               <div class="reward-tag">${r.votes.length}/${REQUIRED_VOTES}<span class="reward-sub">+${r.points} Шш.</span></div>
             </div>
+            ${r.proofUrl ? `
+              <div class="proof-box">
+                ${r.proofType === "video"
+                  ? `<video class="proof-media" src="${r.proofUrl}" controls playsinline preload="metadata" data-lightbox-type="video" data-lightbox-url="${r.proofUrl}"></video>`
+                  : `<img class="proof-media" src="${r.proofUrl}" alt="Пруф" loading="lazy" data-lightbox-type="image" data-lightbox-url="${r.proofUrl}" />`}
+                ${r.proofNote ? `<div class="proof-note">${r.proofNote}</div>` : ""}
+              </div>` : (r.proofNote ? `<div class="proof-note" style="margin-top:8px;border-radius:8px;background:rgba(5,13,10,0.65);">${r.proofNote}</div>` : "")}
             <div class="actions">
               ${isSelf ? `<div class="pill pill-pending" style="margin:0">Чекає голосів друзів</div>`
                 : already ? `<div class="pill pill-done" style="margin:0">✓ Підтверджено</div>`
@@ -1176,45 +1236,203 @@
       updateCooldownUI();
     }
 
-    document.getElementById("btnRouletteSubmit").addEventListener("click", async () => {
+    let pendingProofDraft = null;
+    let selectedProofFile = null;
+    let selectedProofPreviewUrl = null;
+
+    function resetProofModal() {
+      pendingProofDraft = null;
+      selectedProofFile = null;
+      if (selectedProofPreviewUrl) {
+        URL.revokeObjectURL(selectedProofPreviewUrl);
+        selectedProofPreviewUrl = null;
+      }
+      document.getElementById("proofFileInput").value = "";
+      document.getElementById("proofNoteInput").value = "";
+      const wrap = document.getElementById("proofPreviewWrap");
+      wrap.innerHTML = "";
+      wrap.classList.add("hidden");
+      const status = document.getElementById("proofUploadStatus");
+      status.textContent = "";
+      status.classList.add("hidden");
+      document.getElementById("btnConfirmProof").disabled = false;
+      document.getElementById("proofModal").classList.add("hidden");
+    }
+
+    function openProofModal(draft) {
+      pendingProofDraft = draft;
+      document.getElementById("proofModalTitle").textContent = `📸 ${draft.title}`;
+      document.getElementById("proofModalSub").textContent = `Нагорода: +${draft.points} Шш. · Прикріпи фото або відео (необов’язково, але друзям так легше апрувати).`;
+      document.getElementById("proofModal").classList.remove("hidden");
+    }
+
+    async function compressImageIfNeeded(file) {
+      if (!file.type.startsWith("image/")) return file;
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      try {
+        await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
+        const maxSide = 1280;
+        let { width, height } = img;
+        if (width > maxSide || height > maxSide) {
+          const ratio = Math.min(maxSide / width, maxSide / height);
+          width = Math.round(width * ratio);
+          height = Math.round(height * ratio);
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, width, height);
+        const blob = await new Promise(res => canvas.toBlob(res, "image/jpeg", 0.78));
+        return blob ? new File([blob], (file.name || "proof").replace(/\.[^.]+$/, "") + ".jpg", { type: "image/jpeg" }) : file;
+      } catch (_) {
+        return file;
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    async function uploadProofToFirebaseStorage(file, reqId) {
+      const prepared = await compressImageIfNeeded(file);
+      if (prepared.size > 25 * 1024 * 1024) {
+        throw new Error("Файл завеликий (макс. 25 МБ)");
+      }
+      const ext = prepared.type.startsWith("video/") ? "mp4" : "jpg";
+      const path = `bukovel_proofs/trip_2026/${me.id}/${reqId}.${ext}`;
+      const ref = storageRef(storage, path);
+      const task = uploadBytesResumable(ref, prepared, { contentType: prepared.type || "application/octet-stream" });
+      const statusEl = document.getElementById("proofUploadStatus");
+      statusEl.classList.remove("hidden");
+
+      const url = await new Promise((resolve, reject) => {
+        task.on(
+          "state_changed",
+          (snap) => {
+            const pct = snap.totalBytes ? Math.round((snap.bytesTransferred / snap.totalBytes) * 100) : 0;
+            statusEl.textContent = `⬆️ Завантаження у Firebase Storage: ${pct}%`;
+          },
+          (err) => reject(err),
+          async () => {
+            const downloadUrl = await getDownloadURL(task.snapshot.ref);
+            resolve(downloadUrl);
+          }
+        );
+      });
+      return { url, type: prepared.type.startsWith("video/") ? "video" : "image", path };
+    }
+
+    document.getElementById("proofFileInput").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (selectedProofPreviewUrl) {
+        URL.revokeObjectURL(selectedProofPreviewUrl);
+        selectedProofPreviewUrl = null;
+      }
+      selectedProofFile = file || null;
+      const wrap = document.getElementById("proofPreviewWrap");
+      if (!file) {
+        wrap.innerHTML = "";
+        wrap.classList.add("hidden");
+        return;
+      }
+      selectedProofPreviewUrl = URL.createObjectURL(file);
+      const isVid = file.type.startsWith("video/");
+      wrap.innerHTML = isVid
+        ? `<video class="proof-media" src="${selectedProofPreviewUrl}" controls playsinline muted></video>`
+        : `<img class="proof-media" src="${selectedProofPreviewUrl}" alt="Прев’ю" />`;
+      wrap.classList.remove("hidden");
+    });
+
+    document.getElementById("btnCancelProof").addEventListener("click", resetProofModal);
+
+    document.getElementById("btnConfirmProof").addEventListener("click", async () => {
+      if (!pendingProofDraft) return;
+      const btn = document.getElementById("btnConfirmProof");
+      btn.disabled = true;
+      const reqId = Date.now();
+      const note = document.getElementById("proofNoteInput").value.trim();
+      let proofUrl = "";
+      let proofType = "";
+      let proofPath = "";
+
+      try {
+        if (selectedProofFile) {
+          const uploaded = await uploadProofToFirebaseStorage(selectedProofFile, reqId);
+          proofUrl = uploaded.url;
+          proofType = uploaded.type;
+          proofPath = uploaded.path;
+        }
+        const next = clone(state);
+        ensureUser(next);
+        next.requests.unshift({
+          id: reqId,
+          taskId: pendingProofDraft.taskId ?? null,
+          title: pendingProofDraft.title,
+          points: pendingProofDraft.points,
+          consolationPoints: pendingProofDraft.consolationPoints || 0,
+          xp: pendingProofDraft.xp,
+          userId: me.id,
+          votes: [],
+          status: "pending",
+          proofUrl,
+          proofType,
+          proofPath,
+          proofNote: note
+        });
+        await saveRemote(next);
+        if (pendingProofDraft.isRoulette) {
+          document.getElementById("btnRouletteSubmit").classList.add("hidden");
+        }
+        resetProofModal();
+        notify(proofUrl ? "Заявку з пруфом відправлено на апрув!" : "Заявку подано на апрув!");
+      } catch (err) {
+        console.error(err);
+        btn.disabled = false;
+        notify(err?.message || "Не вдалося завантажити медіа у Storage", true);
+      }
+    });
+
+    document.getElementById("btnCloseLightbox").addEventListener("click", () => {
+      document.getElementById("lightboxModal").classList.add("hidden");
+      document.getElementById("lightboxBody").innerHTML = "";
+    });
+
+    document.getElementById("btnRouletteSubmit").addEventListener("click", () => {
       if (!rolledItem || rolledItem.type !== "quest") return;
-      const next = clone(state);
-      ensureUser(next);
-      next.requests.unshift({
-        id: Date.now(),
+      openProofModal({
         taskId: null,
         title: rolledItem.title,
         points: rolledItem.points,
         consolationPoints: rolledItem.consolationPoints || 0,
         xp: rolledItem.xp,
-        userId: me.id,
-        votes: [],
-        status: "pending"
+        isRoulette: true
       });
-      await saveRemote(next);
-      document.getElementById("btnRouletteSubmit").classList.add("hidden");
-      notify("Рулетку відправлено на апрув 2/2!");
     });
 
     document.addEventListener("click", async (e) => {
+      const lbEl = e.target.closest("[data-lightbox-url]");
+      if (lbEl) {
+        const url = lbEl.dataset.lightboxUrl;
+        const type = lbEl.dataset.lightboxType;
+        const body = document.getElementById("lightboxBody");
+        body.innerHTML = type === "video"
+          ? `<video class="proof-media" style="max-height:70vh;" src="${url}" controls autoplay playsinline></video>`
+          : `<img class="proof-media" style="max-height:70vh;" src="${url}" alt="Пруф" />`;
+        document.getElementById("lightboxModal").classList.remove("hidden");
+        return;
+      }
+
       const subId = e.target.closest("[data-submit-task]")?.dataset.submitTask;
       if (subId) {
         const task = state.tasks.find(t => t.id === Number(subId));
         if (!task) return;
-        const next = clone(state);
-        ensureUser(next);
-        next.requests.unshift({
-          id: Date.now(),
+        openProofModal({
           taskId: task.id,
           title: task.title,
           points: task.points,
           xp: task.xp ?? task.points,
-          userId: me.id,
-          votes: [],
-          status: "pending"
+          isRoulette: false
         });
-        await saveRemote(next);
-        notify("Заявку подано на апрув!");
       }
 
       const skipId = e.target.closest("[data-skip-task]")?.dataset.skipTask;
