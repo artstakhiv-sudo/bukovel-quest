@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BUKOVEL QUEST · Board & Forest Edition</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-forest: #081510;
+      --bg-deep: #0b1c15;
+      --card: #11241c;
+      --card-elevated: #173026;
+      --border-gold: rgba(201, 151, 56, 0.28);
+      --border-orange: rgba(232, 93, 4, 0.42);
+      --text-cream: #f5efe2;
+      --text-muted: #9eb0a6;
+      --orange: #e85d04;
+      --orange-bright: #f48c06;
+      --gold: #d4a03a;
+      --gold-light: #f0c96b;
+      --pine: #1e4d3a;
+      --snow: #e8f1ee;
+      --danger: #d62828;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-forest);
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(232, 93, 4, 0.14) 0%, transparent 40%),
+        radial-gradient(circle at 85% 25%, rgba(30, 77, 58, 0.45) 0%, transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(212, 160, 58, 0.10) 0%, transparent 50%),
+        repeating-linear-gradient(
+          -45deg,
+          rgba(255, 255, 255, 0.012) 0px,
+          rgba(255, 255, 255, 0.012) 1px,
+          transparent 1px,
+          transparent 14px
+        );
+      color: var(--text-cream);
+      padding: 12px 12px 96px;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Тонкий сніговий фон */
+    .snow-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .flake {
+      position: absolute;
+      top: -10px;
+      color: rgba(232, 241, 238, 0.28);
+      font-size: 10px;
+      animation: fall linear infinite;
+    }
+    @keyframes fall {
+      to { transform: translateY(105vh) translateX(20px); }
+    }
+
+    .app-wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    /* Верхній перемикач для тесту 2/2 */
+    .dev-switcher {
+      background: rgba(11, 28, 21, 0.85);
+      border: 1px dashed var(--border-gold);
+      border-radius: 10px;
+      padding: 7px 10px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .dev-switcher select {
+      background: #07120e;
+      color: var(--gold-light);
+      border: 1px solid var(--border-gold);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    /* Герой-хедер у стилі Jägermeister + Bukovel Alpine */
+    .hero-card {
+      position: relative;
+      background: linear-gradient(145deg, #132c22 0%, #0b1a14 55%, #1c130a 100%);
+      border: 1.5px solid var(--gold);
+      border-radius: 18px;
+      padding: 16px 16px 14px;
+      margin-bottom: 14px;
+      overflow: hidden;
+      box-shadow:
+        0 10px 30px rgba(0, 0, 0, 0.55),
+        inset 0 0 0 1px rgba(232, 93, 4, 0.2);
+    }
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border: 1px solid rgba(212, 160, 58, 0.25);
+      border-radius: 13px;
+      pointer-events: none;
+    }
+    .hero-mountains {
+      position: absolute;
+      bottom: 0;
+      right: -10px;
+      width: 190px;
+      opacity: 0.14;
+      pointer-events: none;
+    }
+
+    .brand-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(212, 160, 58, 0.22);
+    }
+    .brand-title {
+      font-family: 'Oswald', sans-serif;
+      font-size: 15px;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .brand-badge {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, var(--orange), #b84400);
+      color: #fff;
+      padding: 3px 7px;
+      border-radius: 4px;
+      box-shadow: 0 2px 8px rgba(232, 93, 4, 0.4);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      position: relative;
+      z-index: 1;
+    }
+    .user-name {
+      font-family: 'Oswald', sans-serif;
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      color: var(--text-cream);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .points-badge {
+      background: linear-gradient(135deg, #2b1808, #1a0f05);
+      border: 1px solid var(--orange);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-family: 'Oswald', sans-serif;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: 0.5px;
+      color: var(--orange-bright);
+      box-shadow: 0 0 14px rgba(232, 93, 4, 0.28);
+    }
+
+    .level-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--gold-light);
+      margin-bottom: 6px;
+      position: relative;
+      z-index: 1;
+    }
+    .progress-bg {
+      background: rgba(0, 0, 0, 0.5);
+      border: 1px solid rgba(212, 160, 58, 0.3);
+      height: 11px;
+      border-radius: 99px;
+      overflow: hidden;
+      position: relative;
+      z-index: 1;
+    }
+    .progress-fill {
+      background: linear-gradient(90deg, var(--orange) 0%, var(--orange-bright) 55%, var(--gold-light) 100%);
+      height: 100%;
+      width: 0%;
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      border-radius: 99px;
+      box-shadow: 0 0 10px rgba(244, 140, 6, 0.6);
+    }
+
+    /* Заголовки секцій */
+    .section-title {
+      font-family: 'Oswald', sans-serif;
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      color: var(--text-cream);
+      margin: 14px 0 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-left: 3px solid var(--orange);
+      padding-left: 9px;
+    }
+    .sub-counter {
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: none;
+      letter-spacing: 0;
+      color: var(--gold-light);
+      background: rgba(212, 160, 58, 0.14);
+      border: 1px solid rgba(212, 160, 58, 0.3);
+      padding: 2px 8px;
+      border-radius: 99px;
+    }
+
+    /* Картки */
+    .card {
+      position: relative;
+      background: linear-gradient(160deg, var(--card-elevated) 0%, var(--card) 100%);
+      border-radius: 14px;
+      padding: 13px 14px;
+      margin-bottom: 10px;
+      border: 1px solid var(--border-gold);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
+    }
+    .card.grand-prize {
+      background: linear-gradient(145deg, #1b1206 0%, #0d231a 55%, #241304 100%);
+      border: 1.5px solid var(--orange);
+      box-shadow:
+        0 8px 26px rgba(232, 93, 4, 0.25),
+        inset 0 0 18px rgba(212, 160, 58, 0.12);
+    }
+    .card.grand-prize::after {
+      content: "✦";
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      color: var(--gold-light);
+      opacity: 0.45;
+      font-size: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .card-title {
+      font-family: 'Oswald', sans-serif;
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      color: var(--text-cream);
+      margin-bottom: 3px;
+    }
+    .card-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .badges-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 7px;
+      flex-wrap: wrap;
+    }
+    .diff-tag {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-weight: 700;
+    }
+    /* Як маркери трас Буковелю: зелена / синя-золота / чорна-помаранчева */
+    .diff-easy {
+      background: rgba(34, 197, 94, 0.18);
+      color: #6ee7b7;
+      border: 1px solid rgba(52, 211, 153, 0.35);
+    }
+    .diff-medium {
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .diff-hard {
+      background: rgba(232, 93, 4, 0.22);
+      color: #fdba74;
+      border: 1px solid rgba(232, 93, 4, 0.5);
+    }
+    .diff-grand {
+      background: linear-gradient(90deg, var(--orange), var(--gold));
+      color: #0b1913;
+      border: none;
+    }
+    .cat-tag {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: rgba(212, 160, 58, 0.12);
+      color: var(--gold-light);
+      border: 1px solid rgba(212, 160, 58, 0.22);
+      font-weight: 600;
+    }
+
+    .reward-tag {
+      font-family: 'Oswald', sans-serif;
+      background: rgba(0, 0, 0, 0.38);
+      border: 1px solid var(--gold);
+      color: var(--gold-light);
+      font-weight: 700;
+      font-size: 14px;
+      padding: 3px 9px;
+      border-radius: 8px;
+      white-space: nowrap;
+      letter-spacing: 0.4px;
+    }
+
+    /* Кнопки та інпути */
+    .actions { margin-top: 11px; display: flex; gap: 8px; }
+    input[type="text"], input[type="number"], select.form-select {
+      width: 100%;
+      background: #07130e;
+      border: 1px solid rgba(212, 160, 58, 0.32);
+      color: var(--text-cream);
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus, select.form-select:focus {
+      border-color: var(--orange);
+      box-shadow: 0 0 0 2px rgba(232, 93, 4, 0.2);
+    }
+    button {
+      border: none;
+      border-radius: 9px;
+      padding: 10px 13px;
+      font-family: 'Oswald', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+    button:active { transform: scale(0.97); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--orange) 0%, #c84b00 100%);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(232, 93, 4, 0.35);
+    }
+    .btn-green {
+      background: linear-gradient(135deg, #2d6a4f 0%, #1b4332 100%);
+      color: #d8f3dc;
+      border: 1px solid #52b788;
+    }
+    .btn-danger {
+      background: linear-gradient(135deg, #b91c1c, #7f1d1d);
+      color: #fee2e2;
+    }
+    .btn-muted {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #f48c06 0%, #d4a03a 55%, #b88628 100%);
+      color: #0b1611;
+      font-weight: 700;
+      box-shadow: 0 4px 16px rgba(212, 160, 58, 0.4);
+    }
+    .btn-full { width: 100%; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 99px;
+    }
+    .pill-done {
+      color: #86efac;
+      background: rgba(34, 197, 94, 0.15);
+      border: 1px solid rgba(74, 222, 128, 0.3);
+    }
+    .pill-pending {
+      color: var(--gold-light);
+      background: rgba(212, 160, 58, 0.16);
+      border: 1px solid rgba(212, 160, 58, 0.38);
+    }
+
+    .stock-pill {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--gold-light);
+      background: rgba(212, 160, 58, 0.12);
+      border: 1px solid rgba(212, 160, 58, 0.25);
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-left: 6px;
+    }
+    .stock-pill.sold-out {
+      color: #fca5a5;
+      background: rgba(185, 28, 28, 0.22);
+      border-color: rgba(248, 113, 113, 0.45);
+    }
+    .trophy-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(212, 160, 58, 0.15);
+    }
+    .trophy-row:last-child { border-bottom: none; }
+    .trophy-who {
+      font-family: 'Oswald', sans-serif;
+      font-size: 13px;
+      color: var(--orange-bright);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+
+    /* Лідерборд */
+    .leader-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 0;
+      border-bottom: 1px solid rgba(212, 160, 58, 0.15);
+    }
+    .leader-row:last-child { border-bottom: none; }
+    .rank-num {
+      font-family: 'Oswald', sans-serif;
+      width: 32px;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--orange-bright);
+    }
+    .rank-num.top1 { color: var(--gold-light); font-size: 20px; }
+    .leader-info { flex: 1; }
+    .leader-sub { font-size: 12px; color: var(--text-muted); }
+
+    /* Нижня навігація */
+    .tab-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(7, 19, 14, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1.5px solid rgba(212, 160, 58, 0.35);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 8px 4px 12px;
+      z-index: 50;
+      box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.55);
+    }
+    .tab-btn {
+      position: relative;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-family: 'Inter', sans-serif;
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      padding: 4px 2px;
+    }
+    .tab-btn.active {
+      color: var(--orange-bright);
+    }
+    .tab-btn.active::after {
+      content: "";
+      position: absolute;
+      top: -9px;
+      width: 26px;
+      height: 3px;
+      border-radius: 99px;
+      background: var(--orange);
+      box-shadow: 0 0 8px var(--orange);
+    }
+    .tab-icon { font-size: 18px; line-height: 1; }
+    .badge-dot {
+      position: absolute;
+      top: -2px;
+      right: 16%;
+      background: var(--orange);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 99px;
+      border: 1px solid #07130e;
+    }
+
+    .hidden { display: none; }
+    .toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, #2d6a4f, #1b4332);
+      border: 1px solid var(--gold);
+      color: var(--text-cream);
+      padding: 10px 18px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; }
+    .toast.err {
+      background: linear-gradient(135deg, #b91c1c, #7f1d1d);
+      border-color: #fca5a5;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Делікатний снігопад -->
+  <div class="snow-layer" id="snowLayer"></div>
+  <div id="toast" class="toast"></div>
+
+  <div class="app-wrap">
+    <!-- Перемикач для тестування голосування 2/2 -->
+    <div class="dev-switcher">
+      <span>🏂 Тестовий акаунт (для перевірки 2/2):</span>
+      <select id="userSwitcher" onchange="switchUser(this.value)"></select>
+    </div>
+
+    <!-- Герой-хедер -->
+    <div class="hero-card">
+      <svg class="hero-mountains" viewBox="0 0 200 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0 100L55 28L92 72L135 12L200 100H0Z" fill="#d4a03a"/>
+        <path d="M55 28L40 48L55 42L68 52L55 28Z" fill="#ffffff"/>
+        <path d="M135 12L116 38L135 30L154 42L135 12Z" fill="#ffffff"/>
+      </svg>
+
+      <div class="brand-bar">
+        <div class="brand-title">🌲 BUKOVEL QUEST</div>
+        <div class="brand-badge">Après-Ski Edition</div>
+      </div>
+
+      <div class="header-top">
+        <div class="user-name" id="userName">🏂 Гравець</div>
+        <div class="points-badge">★ <span id="userPoints">0</span> Б.</div>
+      </div>
+
+      <div class="level-row">
+        <span id="levelName">❄️ Турист на підйомнику</span>
+        <span id="levelNext">0 / 150 XP</span>
+      </div>
+      <div class="progress-bg">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <!-- Вкладка 1: Квести -->
+    <div id="tab-tasks">
+      <div class="section-title">
+        <span>🏂 Активні траси-квести</span>
+        <span class="sub-counter" id="tasksCounter">0 / 3</span>
+      </div>
+      <div id="tasksList"></div>
+      <div id="completedSummary" class="card hidden" style="margin-top:12px;">
+        <div class="card-desc" id="completedText"></div>
+      </div>
+    </div>
+
+    <!-- Вкладка 2: Підтвердження (2/2) -->
+    <div id="tab-approvals" class="hidden">
+      <div class="section-title">
+        <span>✅ Апруви компанії</span>
+        <span class="sub-counter">мін. 2 голоси</span>
+      </div>
+      <div id="approvalsList"></div>
+    </div>
+
+    <!-- Вкладка 3: Магазин призів -->
+    <div id="tab-shop" class="hidden">
+      <div class="section-title">
+        <span>🎁 Лавка трофеїв</span>
+        <span class="sub-counter">Обмін балів</span>
+      </div>
+      <div id="shopList"></div>
+      <div class="section-title" style="margin-top:18px;">
+        <span>🧾 Мої трофеї</span>
+      </div>
+      <div id="inventoryList"></div>
+      <div class="section-title" style="margin-top:20px;">
+        <span>👥 Трофеї компанії</span>
+        <span class="sub-counter" id="companyTrophiesCount">0</span>
+      </div>
+      <div class="card" id="companyTrophiesList"></div>
+    </div>
+
+    <!-- Вкладка 4: Рейтинг -->
+    <div id="tab-leaderboard" class="hidden">
+      <div class="section-title">
+        <span>🏆 Топ схилу</span>
+        <span class="sub-counter">За XP</span>
+      </div>
+      <div class="card" id="leaderboardList"></div>
+    </div>
+
+    <!-- Вкладка 5: Адмінка -->
+    <div id="tab-admin" class="hidden">
+      <div class="section-title">
+        <span>⚙️ Додати квест у чергу</span>
+      </div>
+      <div class="card">
+        <div style="display:flex; flex-direction:column; gap:9px;">
+          <input type="text" id="newTaskTitle" placeholder="Назва завдання" />
+          <input type="text" id="newTaskDesc" placeholder="Короткий опис" />
+          <select id="newTaskDiff" class="form-select">
+            <option value="easy">Зелена траса · Легке (30–50 б.)</option>
+            <option value="medium">Синя траса · Середнє (70–100 б.)</option>
+            <option value="hard">Чорна траса · Важче (140–220 б.)</option>
+          </select>
+          <input type="number" id="newTaskPoints" placeholder="Кількість балів/XP (напр. 80)" />
+          <input type="text" id="newTaskCode" placeholder="Секретний код (якщо це квест)" />
+          <button class="btn-primary" onclick="addTask()">+ Додати завдання</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Скинути тестові дані</div>
+        <div class="card-desc" style="margin-bottom:10px;">Повертає всі бали, заявки на підтвердження і покупки до старту.</div>
+        <button class="btn-danger btn-full" onclick="resetProgress()">Скинути все</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Нижнє меню -->
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab('tasks', this)"><span class="tab-icon">🏂</span>Квести</button>
+    <button class="tab-btn" onclick="switchTab('approvals', this)">
+      <span class="tab-icon">✅</span>Апруви
+      <span id="pendingBadge" class="badge-dot hidden">0</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('shop', this)"><span class="tab-icon">🌲</span>Призи</button>
+    <button class="tab-btn" onclick="switchTab('leaderboard', this)"><span class="tab-icon">🏆</span>Рейтинг</button>
+    <button class="tab-btn" onclick="switchTab('admin', this)"><span class="tab-icon">⚙️</span>Адмін</button>
+  </div>
+
+  <script>
+    // Створюємо легкий сніг
+    (function initSnow() {
+      const layer = document.getElementById("snowLayer");
+      for (let i = 0; i < 18; i++) {
+        const f = document.createElement("div");
+        f.className = "flake";
+        f.textContent = "❄";
+        f.style.left = Math.random() * 100 + "vw";
+        f.style.fontSize = (7 + Math.random() * 7) + "px";
+        f.style.animationDuration = (9 + Math.random() * 11) + "s";
+        f.style.animationDelay = (-Math.random() * 12) + "s";
+        layer.appendChild(f);
+      }
+    })();
+
+    const REQUIRED_VOTES = 2;
+    const MAX_ACTIVE_TASKS = 3;
+
+    const tg = window.Telegram?.WebApp;
+    if (tg) { tg.ready(); tg.expand(); }
+
+    const RANKS = [
+      { min: 0, max: 149, title: "❄️ Турист на підйомнику" },
+      { min: 150, max: 349, title: "🎿 Людина-Глінтвейн" },
+      { min: 350, max: 599, title: "🏂 Підкорювач схилів" },
+      { min: 600, max: 899, title: "🔥 Бос Апре-скі" },
+      { min: 900, max: 99999, title: "👑 Легенда Буковелю" }
+    ];
+
+    const DIFF_META = {
+      easy: { label: "🟢 Легке", cls: "diff-easy" },
+      medium: { label: "🔵 Середнє", cls: "diff-medium" },
+      hard: { label: "🟠 Важче", cls: "diff-hard" }
+    };
+
+    const DEFAULT_TASKS = [
+      // Легкі
+      { id: 1, diff: "easy", cat: "Старт", title: "Ранкова кава або чай", desc: "Зроби комусь із компанії гарячий напій зранку до виходу на схил.", points: 35, code: "" },
+      { id: 2, diff: "easy", cat: "Фото", title: "Перше фото біля локації", desc: "Зроби фото на старті поїздки або біля впізнаваного місця курорту та скинь у чат.", points: 30, code: "" },
+      { id: 3, diff: "easy", cat: "Вечір", title: "Тост за поїздку", desc: "Скажи короткий, але влучний тост на вечірній посиденьці, щоб усі підтримали.", points: 40, code: "" },
+      { id: 4, diff: "easy", cat: "Враження", title: "Миттєвий коментар", desc: "Опиши свій перший спуск або враження від дня одним влучним реченням.", points: 30, code: "" },
+
+      // Середні
+      { id: 5, diff: "medium", cat: "Схил", title: "Спуск без падінь", desc: "Проїдь синю або червону трасу від старту до фінішу без жодного падіння.", points: 85, code: "" },
+      { id: 6, diff: "medium", cat: "Компанія", title: "Командний кадр", desc: "Збери в кадр мінімум трьох друзів на схилі або біля підйомника в однаковій позі.", points: 75, code: "" },
+      { id: 7, diff: "medium", cat: "Секрет", title: "Таємний код", desc: "Знайди схований код у будиночку чи біля спорядження й уведи його тут (тест: BUKO).", points: 90, code: "BUKO" },
+      { id: 8, diff: "medium", cat: "Вечір", title: "Історія дня", desc: "Розкажи за вечерею найкумеднішу ситуацію, яка сталася з тобою за день.", points: 70, code: "" },
+
+      // Важчі
+      { id: 9, diff: "hard", cat: "Схил", title: "Марафон трас", desc: "Проїдь за один день не менше 5–6 спусків по різних трасах без раннього зливу.", points: 180, code: "" },
+      { id: 10, diff: "hard", cat: "Відео", title: "Найкращий кадр у русі", desc: "Зніми динамічне відео або серію фото під час спуску, щоб компанія підтвердила якість.", points: 150, code: "" },
+      { id: 11, diff: "hard", cat: "Місія", title: "Секретний агент", desc: "Виконай непомітно для інших задану дію на вечірці так, щоб тебе не одразу спалили.", points: 160, code: "" },
+      { id: 12, diff: "hard", cat: "Витривалість", title: "Залізний витривалець", desc: "Витримай повний день катання й вечірню програму без відмазок «я втомився».", points: 220, code: "" }
+    ];
+
+    const SHOP_ITEMS = [
+      { id: 1, title: "☕ Глінтвейн за рахунок компанії", desc: "Друзі скидаються на один напій на схилі чи на вечірці.", cost: 120, grand: false, limit: null },
+      { id: 2, title: "🥐 Перекус або кава+десерт у колибі", desc: "Повноцінне посилення після катання за рахунок компанії.", cost: 220, grand: false, limit: 4 },
+      { id: 3, title: "🛡️ Імунітет («Анти-штраф» на 1 раз)", desc: "Право відмовитися від будь-якого спору, приколу чи дрібної незручності за поїздку без наслідків.", cost: 320, grand: false, limit: 2 },
+      { id: 4, title: "📦 Свій маленький «Міні-секрет»", desc: "Заздалегідь прихований проміжний бонус або смаколик від організаторів.", cost: 420, grand: false, limit: 1 },
+      { id: 5, title: "🌲 Секрет Карпатського лісу", desc: "Спеціальний набір для переможця: те, що зігріває після схилів і залишається надовго. Розкриття секрету — на фіналі поїздки.", cost: 520, grand: true, limit: 1 }
+    ];
+
+    const DEFAULT_STATE = {
+      currentUserId: "u1",
+      users: [
+        { id: "u1", name: "Ти", points: 0, xp: 0, completedIds: [], purchases: [] },
+        { id: "u2", name: "Олег", points: 115, xp: 115, completedIds: [2, 5], purchases: [] },
+        { id: "u3", name: "Максим", points: 75, xp: 75, completedIds: [6], purchases: [] },
+        { id: "u4", name: "Іра", points: 35, xp: 35, completedIds: [1], purchases: [] }
+      ],
+      tasks: DEFAULT_TASKS,
+      requests: []
+    };
+
+    let state = JSON.parse(localStorage.getItem("bukovel_app_jager_v2")) || structuredClone(DEFAULT_STATE);
+
+    function save() {
+      localStorage.setItem("bukovel_app_jager_v2", JSON.stringify(state));
+    }
+
+    function getUser(id = state.currentUserId) {
+      return state.users.find(u => u.id === id) || state.users[0];
+    }
+
+    function getRank(xp) {
+      return RANKS.find(r => xp >= r.min && xp <= r.max) || RANKS[RANKS.length - 1];
+    }
+
+    function notify(text, isErr = false) {
+      const el = document.getElementById("toast");
+      el.textContent = text;
+      el.className = "toast show" + (isErr ? " err" : "");
+      if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred(isErr ? "error" : "success");
+      setTimeout(() => el.classList.remove("show"), 2300);
+    }
+
+    function getActiveTasksForUser(user) {
+      const remaining = state.tasks.filter(t => !user.completedIds.includes(t.id));
+      const active = [];
+      const usedIds = new Set();
+
+      ["easy", "medium", "hard"].forEach(diff => {
+        const pick = remaining.find(t => t.diff === diff);
+        if (pick) {
+          active.push(pick);
+          usedIds.add(pick.id);
+        }
+      });
+
+      for (const t of remaining) {
+        if (active.length >= MAX_ACTIVE_TASKS) break;
+        if (!usedIds.has(t.id)) {
+          active.push(t);
+          usedIds.add(t.id);
+        }
+      }
+
+      return { active, remainingCount: remaining.length };
+    }
+
+    function switchUser(id) {
+      state.currentUserId = id;
+      save();
+      renderAll();
+      notify(`Перемкнуто на: ${getUser().name}`);
+    }
+
+    function renderSwitcher() {
+      const sel = document.getElementById("userSwitcher");
+      sel.innerHTML = state.users.map(u => `<option value="${u.id}" ${u.id === state.currentUserId ? "selected" : ""}>${u.name}</option>`).join("");
+    }
+
+    function renderHeader() {
+      const user = getUser();
+      document.getElementById("userName").textContent = "🏂 " + user.name;
+      document.getElementById("userPoints").textContent = user.points;
+      const rank = getRank(user.xp);
+      document.getElementById("levelName").textContent = rank.title;
+
+      if (rank.max === 99999) {
+        document.getElementById("levelNext").textContent = `${user.xp} XP · MAX`;
+        document.getElementById("progressFill").style.width = "100%";
+      } else {
+        const pct = Math.min(100, Math.round(((user.xp - rank.min) / (rank.max - rank.min + 1)) * 100));
+        document.getElementById("levelNext").textContent = `${user.xp} / ${rank.max + 1} XP`;
+        document.getElementById("progressFill").style.width = pct + "%";
+      }
+    }
+
+    function renderTasks() {
+      const user = getUser();
+      const { active, remainingCount } = getActiveTasksForUser(user);
+      const list = document.getElementById("tasksList");
+      const counter = document.getElementById("tasksCounter");
+      counter.textContent = `${active.length} із ${remainingCount} в черзі`;
+
+      if (!active.length) {
+        list.innerHTML = `<div class="card"><div class="card-title">🏆 Усі траси пройдено!</div><div class="card-desc">Ти закрив увесь список. Можеш додати нові квести у вкладці «Адмін».</div></div>`;
+      } else {
+        list.innerHTML = active.map(task => {
+          const pending = state.requests.find(r => r.taskId === task.id && r.userId === user.id && r.status === "pending");
+          const diffInfo = DIFF_META[task.diff] || DIFF_META.medium;
+          let actionHtml = "";
+
+          if (pending) {
+            actionHtml = `<div class="pill pill-pending">⏳ На перевірці (${pending.votes.length}/${REQUIRED_VOTES})</div>`;
+          } else if (task.code) {
+            actionHtml = `
+              <div class="actions">
+                <input type="text" id="code-${task.id}" placeholder="Введи секретний код" />
+                <button class="btn-green" onclick="submitCode(${task.id})">ОК</button>
+              </div>`;
+          } else {
+            actionHtml = `
+              <div class="actions">
+                <button class="btn-primary btn-full" onclick="submitForApproval(${task.id})">Подати на апрув (0/${REQUIRED_VOTES})</button>
+              </div>`;
+          }
+
+          return `
+            <div class="card">
+              <div class="badges-row">
+                <span class="diff-tag ${diffInfo.cls}">${diffInfo.label}</span>
+                <span class="cat-tag">${task.cat}</span>
+              </div>
+              <div class="card-header">
+                <div>
+                  <div class="card-title">${task.title}</div>
+                  <div class="card-desc">${task.desc}</div>
+                </div>
+                <div class="reward-tag">+${task.points}</div>
+              </div>
+              ${actionHtml}
+            </div>
+          `;
+        }).join("");
+      }
+
+      const compBox = document.getElementById("completedSummary");
+      const compText = document.getElementById("completedText");
+      if (user.completedIds.length > 0) {
+        compBox.classList.remove("hidden");
+        compText.textContent = `✓ Зараховано квестів: ${user.completedIds.length} із ${state.tasks.length}. Після підтвердження відкривається наступне.`;
+      } else {
+        compBox.classList.add("hidden");
+      }
+    }
+
+    function submitCode(taskId) {
+      const user = getUser();
+      const task = state.tasks.find(t => t.id === taskId);
+      const val = (document.getElementById(`code-${taskId}`).value || "").trim().toUpperCase();
+      if (val !== task.code.toUpperCase()) return notify("Невірний код!", true);
+
+      user.completedIds.push(task.id);
+      user.points += task.points;
+      user.xp += task.points;
+      save();
+      renderAll();
+      notify(`Код вірний! +${task.points} б.`);
+    }
+
+    function submitForApproval(taskId) {
+      const user = getUser();
+      const exists = state.requests.find(r => r.taskId === taskId && r.userId === user.id && r.status === "pending");
+      if (exists) return;
+
+      state.requests.unshift({
+        id: Date.now(),
+        taskId,
+        userId: user.id,
+        votes: [],
+        status: "pending"
+      });
+      save();
+      renderAll();
+      notify("Заявку відправлено друзям!");
+    }
+
+    function renderApprovals() {
+      const user = getUser();
+      const pendingList = state.requests.filter(r => r.status === "pending");
+      const badge = document.getElementById("pendingBadge");
+      const toReviewCount = pendingList.filter(r => r.userId !== user.id && !r.votes.includes(user.id)).length;
+      badge.textContent = toReviewCount;
+      badge.classList.toggle("hidden", toReviewCount === 0);
+
+      const el = document.getElementById("approvalsList");
+      if (!pendingList.length) {
+        el.innerHTML = `<div class="card"><div class="card-desc">Зараз немає заявок на перевірку.</div></div>`;
+        return;
+      }
+
+      el.innerHTML = pendingList.map(req => {
+        const author = getUser(req.userId);
+        const task = state.tasks.find(t => t.id === req.taskId);
+        const diffInfo = DIFF_META[task.diff] || DIFF_META.medium;
+        const isAuthor = req.userId === user.id;
+        const alreadyVoted = req.votes.includes(user.id);
+        const voterNames = req.votes.map(vid => getUser(vid).name).join(", ");
+
+        return `
+          <div class="card">
+            <div class="badges-row">
+              <span class="diff-tag ${diffInfo.cls}">${diffInfo.label}</span>
+              <span class="cat-tag">${author.name}</span>
+            </div>
+            <div class="card-header">
+              <div>
+                <div class="card-title">${task.title}</div>
+                <div class="card-desc">${task.desc}</div>
+              </div>
+              <div class="reward-tag">${req.votes.length}/${REQUIRED_VOTES}</div>
+            </div>
+            ${voterNames ? `<div class="card-desc" style="margin-top:6px;">Підтвердили: <b>${voterNames}</b></div>` : ""}
+            <div class="actions">
+              ${isAuthor ? `<div class="pill pill-pending" style="margin:0;">Ти не можеш підтвердити собі</div>` :
+                alreadyVoted ? `<div class="pill pill-done" style="margin:0;">✓ Ти вже підтвердив</div>` :
+                `<button class="btn-green btn-full" onclick="voteRequest(${req.id})">✓ Підтвердити виконання</button>`
+              }
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function voteRequest(reqId) {
+      const user = getUser();
+      const req = state.requests.find(r => r.id === reqId);
+      if (!req || req.status !== "pending") return;
+      if (req.userId === user.id || req.votes.includes(user.id)) return;
+
+      req.votes.push(user.id);
+
+      if (req.votes.length >= REQUIRED_VOTES) {
+        req.status = "approved";
+        const author = getUser(req.userId);
+        const task = state.tasks.find(t => t.id === req.taskId);
+        author.completedIds.push(task.id);
+        author.points += task.points;
+        author.xp += task.points;
+        notify(`2/2! ${author.name} отримав +${task.points} б.`);
+      } else {
+        notify(`Голос зараховано (${req.votes.length}/${REQUIRED_VOTES})`);
+      }
+      save();
+      renderAll();
+    }
+
+    function getItemClaimCount(itemId) {
+      let count = 0;
+      for (const u of state.users) {
+        for (const p of (u.purchases || [])) {
+          if (p.itemId === itemId) count++;
+        }
+      }
+      return count;
+    }
+
+    function renderShop() {
+      const user = getUser();
+      document.getElementById("shopList").innerHTML = SHOP_ITEMS.map(item => {
+        const claimed = getItemClaimCount(item.id);
+        const soldOut = item.limit !== null && claimed >= item.limit;
+        const canBuy = !soldOut && user.points >= item.cost;
+        const btnClass = item.grand ? (canBuy ? "btn-gold" : "btn-muted") : (canBuy ? "btn-primary" : "btn-muted");
+        const stockBadge = item.limit !== null
+          ? `<span class="stock-pill ${soldOut ? "sold-out" : ""}">${soldOut ? "Закінчився" : `Залишилось: ${item.limit - claimed}/${item.limit}`}</span>`
+          : `<span class="stock-pill">Без ліміту</span>`;
+
+        const btnLabel = soldOut
+          ? "Вже забрали"
+          : (canBuy ? "Забрати трофей" : `Ще потрібно ${item.cost - user.points} б.`);
+
+        return `
+          <div class="card ${item.grand ? "grand-prize" : ""}">
+            <div class="badges-row">
+              ${item.grand ? `<span class="diff-tag diff-grand">★ Головний приз</span>` : ""}
+              ${stockBadge}
+            </div>
+            <div class="card-header">
+              <div>
+                <div class="card-title">${item.title}</div>
+                <div class="card-desc">${item.desc}</div>
+              </div>
+              <div class="reward-tag">${item.cost} б.</div>
+            </div>
+            <div class="actions">
+              <button class="${btnClass} btn-full" ${soldOut ? "disabled" : ""} onclick="buyItem(${item.id})">
+                ${btnLabel}
+              </button>
+            </div>
+          </div>`;
+      }).join("");
+
+      const inv = document.getElementById("inventoryList");
+      inv.innerHTML = user.purchases.length ? user.purchases.map(p => `
+        <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+          <div><div class="card-title">${p.title}</div><div class="card-desc">${p.date}</div></div>
+          <div class="pill pill-done" style="margin:0;">Активний</div>
+        </div>`).join("") : `<div class="card"><div class="card-desc">Поки нічого не куплено.</div></div>`;
+
+      const allPurchases = [];
+      for (const u of state.users) {
+        for (const p of (u.purchases || [])) {
+          allPurchases.push({
+            who: u.name,
+            title: p.grand ? "🌲 Секрет Карпатського лісу (зарезервовано до фіналу)" : p.title,
+            date: p.date,
+            ts: p.ts || 0
+          });
+        }
+      }
+      allPurchases.sort((a, b) => b.ts - a.ts);
+      document.getElementById("companyTrophiesCount").textContent = `${allPurchases.length}`;
+      const compEl = document.getElementById("companyTrophiesList");
+      compEl.innerHTML = allPurchases.length ? allPurchases.map(p => `
+        <div class="trophy-row">
+          <div>
+            <div class="card-title" style="margin:0;">${p.title}</div>
+            <div class="leader-sub">${p.date}</div>
+          </div>
+          <div class="trophy-who">${p.who}</div>
+        </div>
+      `).join("") : `<div class="card-desc">Ще ніхто з компанії не забрав трофеї.</div>`;
+    }
+
+    function buyItem(itemId) {
+      const user = getUser();
+      const item = SHOP_ITEMS.find(i => i.id === itemId);
+      if (!item) return;
+      const claimed = getItemClaimCount(item.id);
+      if (item.limit !== null && claimed >= item.limit) return notify("Цей трофей уже закінчився!", true);
+      if (user.points < item.cost) return notify("Недостатньо балів!", true);
+
+      const now = Date.now();
+      user.points -= item.cost;
+      user.purchases.unshift({
+        itemId: item.id,
+        title: item.title,
+        grand: item.grand,
+        ts: now,
+        date: new Date(now).toLocaleString("uk-UA", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })
+      });
+      save();
+      renderAll();
+      notify(item.grand ? "🌲 Секрет Карпатського лісу твій!" : "Трофей куплено!");
+    }
+
+    function renderLeaderboard() {
+      const sorted = [...state.users].sort((a, b) => b.xp - a.xp);
+      document.getElementById("leaderboardList").innerHTML = sorted.map((u, idx) => `
+        <div class="leader-row">
+          <div class="rank-num ${idx === 0 ? "top1" : ""}">#${idx + 1}</div>
+          <div class="leader-info">
+            <div class="card-title" style="margin:0;">${u.name}${u.id === state.currentUserId ? " (ти)" : ""}</div>
+            <div class="leader-sub">${getRank(u.xp).title}</div>
+          </div>
+          <div class="reward-tag">${u.xp} XP</div>
+        </div>`).join("");
+    }
+
+    function addTask() {
+      const title = document.getElementById("newTaskTitle").value.trim();
+      const desc = document.getElementById("newTaskDesc").value.trim();
+      const diff = document.getElementById("newTaskDiff").value;
+      const points = parseInt(document.getElementById("newTaskPoints").value, 10);
+      const code = document.getElementById("newTaskCode").value.trim().toUpperCase();
+      if (!title || !points || points <= 0) return notify("Вкажи назву і бали", true);
+
+      state.tasks.push({ id: Date.now(), diff, cat: code ? "Секрет" : "Квест", title, desc: desc || "Виконай завдання та отримай бали.", points, code });
+      save();
+      renderTasks();
+      document.getElementById("newTaskTitle").value = "";
+      document.getElementById("newTaskDesc").value = "";
+      document.getElementById("newTaskPoints").value = "";
+      document.getElementById("newTaskCode").value = "";
+      notify("Завдання додано в чергу!");
+    }
+
+    function resetProgress() {
+      localStorage.removeItem("bukovel_app_jager_v2");
+      state = structuredClone(DEFAULT_STATE);
+      renderAll();
+      notify("Дані скинуто");
+    }
+
+    function switchTab(tab, btn) {
+      ["tasks", "approvals", "shop", "leaderboard", "admin"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
+      });
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    function renderAll() {
+      renderSwitcher();
+      renderHeader();
+      renderTasks();
+      renderApprovals();
+      renderShop();
+      renderLeaderboard();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
