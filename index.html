@@ -620,6 +620,20 @@
           <button class="btn-danger" id="btnResetRoom">Скинути кімнату trip_2026</button>
         </div>
       </div>
+      <div class="section-title"><span>🌲 Ручне нарахування шишок</span></div>
+      <div class="card">
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <select id="adminGrantUser" class="form-select"></select>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input type="number" id="adminGrantPoints" value="10" placeholder="Шишки (напр. 10 або -10)" style="flex:1 1 130px;" />
+            <input type="text" id="adminGrantReason" placeholder="Причина (напр. Дуель тостів · 2-ге місце)" style="flex:2 1 180px;" />
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-green" id="btnAdminGrantPoints" style="flex:1 1 180px;">Нарахувати шишки</button>
+            <button class="btn-shield" id="btnAdminGrant10" style="white-space:nowrap;">+10 Шш. швидко</button>
+          </div>
+        </div>
+      </div>
       <div class="section-title"><span>🎰 Вибіркова перевірка рулетки</span></div>
       <div class="card">
         <div class="card-desc" style="margin-bottom:8px;">Тестовий запуск без кулдауну й без запису в Firestore — перевіряєш випадіння, банери й нарахування.</div>
@@ -835,6 +849,16 @@
       if (!isAdmin && activeTab === "admin") activeTab = "tasks";
       const curDay = Number(state.day || 1);
       document.getElementById("dayChip").textContent = `День ${curDay} з 4`;
+      const grantSel = document.getElementById("adminGrantUser");
+      if (grantSel) {
+        const prevVal = grantSel.value;
+        grantSel.innerHTML = (state.users || []).map(u =>
+          `<option value="${u.id}">${u.name} (${u.points || 0} Шш.)</option>`
+        ).join("");
+        if (prevVal && [...grantSel.options].some(o => o.value === prevVal)) {
+          grantSel.value = prevVal;
+        }
+      }
       document.getElementById("daySelect").value = String(curDay);
       document.getElementById("tasksTitle").textContent = `🏂 Траси · День ${curDay}`;
 
@@ -948,7 +972,7 @@
       document.getElementById("inventoryList").innerHTML = invRows.join("") || `<div class="card"><div class="card-desc">Поки порожньо.</div></div>`;
 
       const feed = [
-        ...(state.events || []).map(e => ({ ts: e.id || 0, who: e.who, title: e.text, badge: e.type === "shield_burn" ? "ЩИТ" : e.type === "forest_cache" ? "СКАРБ" : "СКІП" })),
+        ...(state.events || []).map(e => ({ ts: e.id || 0, who: e.who, title: e.text, badge: e.type === "shield_burn" ? "ЩИТ" : e.type === "forest_cache" ? "СКАРБ" : e.type === "admin_grant" ? "АДМІН" : "СКІП" })),
         ...state.users.flatMap(u => (u.purchases || []).map((p, idx) => ({ ts: p.ts || idx, who: u.name, title: p.title, badge: "ПРИЗ" })))
       ].sort((a, b) => b.ts - a.ts);
 
@@ -1290,6 +1314,41 @@
         <div style="margin-top:6px;color:var(--orange-bright);">Баланс: ${item.points >= 0 ? "+" : ""}${item.points} Шш.${extra.length ? " · " + extra.join(" · ") : ""}</div>
       `;
       notify(`Перевірено: ${item.title}`);
+    });
+
+    async function grantPointsToUser(targetUserId, delta, reason) {
+      if (!isAdmin) return;
+      const pts = parseInt(delta, 10);
+      if (!targetUserId || Number.isNaN(pts) || pts === 0) return notify("Вкажи гравця і ненульові шишки", true);
+      const next = clone(state);
+      ensureUser(next);
+      const target = next.users.find(u => u.id === targetUserId);
+      if (!target) return notify("Гравця не знайдено", true);
+      const oldPts = target.points || 0;
+      target.points = Math.max(0, oldPts + pts);
+      const cleanReason = (reason || "Бонус від організатора").trim();
+      next.events.unshift({
+        id: Date.now(),
+        type: "admin_grant",
+        who: target.name,
+        text: `${pts >= 0 ? "+" : ""}${pts} Шш. · ${cleanReason}`
+      });
+      await saveRemote(next);
+      notify(`${target.name}: ${oldPts} → ${target.points} Шш.`);
+    }
+
+    document.getElementById("btnAdminGrantPoints").addEventListener("click", async () => {
+      const targetId = document.getElementById("adminGrantUser").value;
+      const pts = document.getElementById("adminGrantPoints").value;
+      const reason = document.getElementById("adminGrantReason").value;
+      await grantPointsToUser(targetId, pts, reason);
+      document.getElementById("adminGrantReason").value = "";
+    });
+
+    document.getElementById("btnAdminGrant10").addEventListener("click", async () => {
+      const targetId = document.getElementById("adminGrantUser").value;
+      const reason = document.getElementById("adminGrantReason").value || "Дуель тостів · символічні";
+      await grantPointsToUser(targetId, 10, reason);
     });
 
     document.getElementById("btnResetRoom").addEventListener("click", async () => {
